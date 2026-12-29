@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "themeMode": "Dark",
+  "accentHex": "#5B9BF8",
+  "uiFontFamily": "Segoe UI Variable Text, Segoe UI",
+  "reducedMotion": false,
+  "useNativeShellIcons": true,
+  "compactDensity": false
+}

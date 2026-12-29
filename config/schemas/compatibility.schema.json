@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CompatibilitySettings",
+  "type": "object",
+  "required": ["schemaVersion", "rainmeterRuntimeMode", "defaultSkinZoom"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "rainmeterRuntimeMode": { "type": "string", "enum": ["Managed", "UpstreamProcess", "Hybrid"] },
+    "upstreamRainmeterExecutablePath": { "type": "string" },
+    "defaultSkinZoom": { "type": "number", "minimum": 0.25, "maximum": 4.0 },
+    "suppressHiddenSkinUpdates": { "type": "boolean" },
+    "requireScriptApproval": { "type": "boolean" },
+    "requirePluginApproval": { "type": "boolean" },
+    "requireRunCommandApproval": { "type": "boolean" },
+    "allowThirdPartyPlugins": { "type": "boolean" },
+    "backupSkinsBeforeOverwrite": { "type": "boolean" },
+    "preserveVariablesOnMerge": { "type": "boolean" },
+    "logDebugSkinMessages": { "type": "boolean" },
+    "maxArchiveExtractedBytes": { "type": "integer", "minimum": 1048576 },
+    "maxArchiveEntries": { "type": "integer", "minimum": 100 }
+  }
+}

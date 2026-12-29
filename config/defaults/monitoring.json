@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "activeIntervalMs": 1000,
+  "idleIntervalMs": 5000,
+  "historySampleCount": 60,
+  "enableCpuTemperature": true,
+  "enableGpuTelemetry": true,
+  "enableDiskActivity": true,
+  "enableWifiTelemetry": true,
+  "throttleWhenHidden": true
+}

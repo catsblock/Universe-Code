@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AppSettings",
+  "type": "object",
+  "required": ["schemaVersion", "startWithWindows", "closeMainWindowToTray", "activeLayoutName"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "startWithWindows": { "type": "boolean" },
+    "startMinimizedToTray": { "type": "boolean" },
+    "closeMainWindowToTray": { "type": "boolean" },
+    "safeStartLastRun": { "type": "boolean" },
+    "activeLayoutName": { "type": "string", "minLength": 1 },
+    "enableAutomaticUpdatesCheck": { "type": "boolean" },
+    "updateChannel": { "type": "string", "enum": ["stable", "beta"] },
+    "allowWebParserNetwork": { "type": "boolean" },
+    "allowWeatherNetwork": { "type": "boolean" },
+    "telemetryOptIn": { "type": "boolean" },
+    "autoRefreshSkinsOnFileChange": { "type": "boolean" },
+    "enableGameMode": { "type": "boolean" },
+    "gameModeProcessNames": { "type": "array", "items": { "type": "string" } }
+  }
+}

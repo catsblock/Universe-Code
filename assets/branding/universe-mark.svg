@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Universe Widgets mark">
+  <rect x="4" y="4" width="56" height="56" rx="8" fill="#0B0C0E" stroke="#2A2F37" stroke-width="2" />
+  <rect x="14" y="14" width="16" height="16" rx="2" fill="#EDEFF2" />
+  <rect x="34" y="14" width="16" height="10" rx="2" fill="#5B9BF8" />
+  <rect x="34" y="28" width="16" height="22" rx="2" fill="#EDEFF2" />
+  <rect x="14" y="34" width="16" height="16" rx="2" fill="#2A2F37" stroke="#5E6775" stroke-width="1.5" />
+</svg>

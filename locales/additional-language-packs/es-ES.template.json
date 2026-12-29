@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "culture": "es-ES",
+  "displayName": "Spanish (Spain)",
+  "nativeName": "Español (España)",
+  "isRightToLeft": false,
+  "author": "Community Template",
+  "strings": {
+    "App.Title": "Universe Widgets By CatsBlock",
+    "Nav.Overview": "Resumen",
+    "Nav.Widgets": "Widgets",
+    "Nav.SkinLibrary": "Biblioteca de Skins",
+    "Nav.Layouts": "Diseños",
+    "Nav.Monitoring": "Monitorización",
+    "Nav.Settings": "Configuración",
+    "Nav.Diagnostics": "Diagnóstico"
+  },
+  "plurals": {
+    "WidgetCount": {
+      "zero": "Sin widgets",
+      "one": "{0} widget",
+      "other": "{0} widgets"
+    }
+  }
+}

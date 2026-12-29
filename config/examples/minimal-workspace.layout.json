@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "Minimal Workspace",
+  "description": "Clock, date, CPU, and memory aligned to the top-right desktop edge.",
+  "createdUtc": "2026-12-28T00:00:00Z",
+  "updatedUtc": "2026-12-28T00:00:00Z",
+  "wallpaperPath": null,
+  "restoreWallpaper": false,
+  "widgets": [
+    {
+      "id": "example-clock",
+      "kind": "Clock",
+      "title": "Clock",
+      "x": 1540,
+      "y": 48,
+      "width": 320,
+      "height": 116,
+      "opacity": 0.94,
+      "isVisible": true,
+      "isLocked": false,
+      "isAlwaysOnTop": false,
+      "isClickThrough": false
+    },
+    {
+      "id": "example-cpu",
+      "kind": "Cpu",
+      "title": "CPU",
+      "x": 1540,
+      "y": 176,
+      "width": 320,
+      "height": 140,
+      "opacity": 0.94,
+      "isVisible": true,
+      "isLocked": false,
+      "isAlwaysOnTop": false,
+      "isClickThrough": false
+    }
+  ],
+  "skins": []
+}

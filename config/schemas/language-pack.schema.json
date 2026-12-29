@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LanguagePack",
+  "type": "object",
+  "required": ["schemaVersion", "culture", "displayName", "nativeName", "isRightToLeft", "strings"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "culture": { "type": "string", "minLength": 2 },
+    "displayName": { "type": "string", "minLength": 1 },
+    "nativeName": { "type": "string", "minLength": 1 },
+    "isRightToLeft": { "type": "boolean" },
+    "author": { "type": "string" },
+    "strings": { "type": "object" },
+    "plurals": { "type": "object" }
+  }
+}

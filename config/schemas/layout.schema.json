@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LayoutDocument",
+  "type": "object",
+  "required": ["schemaVersion", "name", "widgets", "skins"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "createdUtc": { "type": "string" },
+    "updatedUtc": { "type": "string" },
+    "wallpaperPath": { "type": ["string", "null"] },
+    "restoreWallpaper": { "type": "boolean" },
+    "widgets": { "type": "array", "items": { "type": "object" } },
+    "skins": { "type": "array", "items": { "type": "object" } }
+  }
+}

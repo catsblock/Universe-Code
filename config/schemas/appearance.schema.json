@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AppearanceSettings",
+  "type": "object",
+  "required": ["schemaVersion", "themeMode", "accentHex"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "themeMode": { "type": "string", "enum": ["Dark", "Light", "System"] },
+    "accentHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "uiFontFamily": { "type": "string" },
+    "reducedMotion": { "type": "boolean" },
+    "useNativeShellIcons": { "type": "boolean" },
+    "compactDensity": { "type": "boolean" }
+  }
+}

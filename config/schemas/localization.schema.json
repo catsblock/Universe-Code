@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LocalizationSettings",
+  "type": "object",
+  "required": ["schemaVersion", "culture"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "culture": { "type": "string", "minLength": 2 },
+    "useSystemCultureForFormatting": { "type": "boolean" },
+    "enableAdditionalLanguagePacks": { "type": "boolean" }
+  }
+}

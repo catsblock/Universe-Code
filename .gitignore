@@ -1,0 +1,32 @@
+# Build artifacts
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+*.pdb
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+
+# Generated installer payloads
+installer/UniverseWidgets.Installer/payload.zip
+
+# Temporary and runtime files
+*.log
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Local credentials (never commit)
+*.pfx
+*.snk
+*.env
+.env.*
+secrets.*

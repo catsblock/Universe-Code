@@ -1,0 +1,25 @@
+# Installation
+
+## Setup Executable (Recommended)
+
+Run the binary matching your CPU architecture from GitHub Releases:
+
+- `UniverseWidgets-Setup-win-x64.exe` (64-bit Intel/AMD)
+- `UniverseWidgets-Setup-win-arm64.exe` (Windows on ARM64)
+- `UniverseWidgets-Setup-win-x86.exe` (32-bit x86)
+
+Installation runs per-user under `%LOCALAPPDATA%\Programs\CatsBlock\UniverseWidgets` without administrator privileges. The option `Start Universe Widgets when I sign in to Windows (Recommended)` is enabled by default and can be toggled later in Settings. Every extracted file is verified against `payload.manifest.json` using SHA-256.
+
+## Silent Installation
+
+```powershell
+UniverseWidgets-Setup-win-x64.exe --silent --dir "C:\Path\To\Install" [--no-shortcuts] [--no-registry] [--no-startup]
+```
+
+## Portable Mode
+
+Extract `UniverseWidgets-Portable-<rid>.zip` to any writable folder. Because `portable.mode` is present beside `UniverseWidgets.exe`, settings, layouts, skins, and caches are stored in a sibling `Data\` folder.
+
+## Uninstallation
+
+Use Windows Installed Apps or run `UniverseWidgets-Uninstall.exe`. User settings, layouts, and installed skins in `%APPDATA%\CatsBlock\UniverseWidgets` are preserved unless you explicitly check the removal option.

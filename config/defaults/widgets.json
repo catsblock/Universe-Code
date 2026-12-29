@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "defaultOpacity": 0.94,
+  "defaultLockPosition": false,
+  "defaultAlwaysOnTop": false,
+  "defaultClickThrough": false,
+  "snapToEdges": true,
+  "snapThresholdPixels": 12,
+  "clockUse24Hour": true,
+  "clockShowSeconds": true,
+  "calendarFirstDayOfWeek": "Monday",
+  "weatherUnits": "Metric",
+  "weatherRefreshMinutes": 20,
+  "weatherAutoLocation": false,
+  "weatherCity": "Sao Paulo",
+  "weatherLatitude": -23.5505,
+  "weatherLongitude": -46.6333,
+  "diskSelectedDrive": "C:\\",
+  "networkSelectedAdapterId": "",
+  "activeWidgets": []
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WidgetsSettings",
+  "type": "object",
+  "required": ["schemaVersion", "defaultOpacity", "weatherRefreshMinutes", "activeWidgets"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "defaultOpacity": { "type": "number", "minimum": 0.1, "maximum": 1.0 },
+    "defaultLockPosition": { "type": "boolean" },
+    "defaultAlwaysOnTop": { "type": "boolean" },
+    "defaultClickThrough": { "type": "boolean" },
+    "snapToEdges": { "type": "boolean" },
+    "snapThresholdPixels": { "type": "integer", "minimum": 0, "maximum": 64 },
+    "clockUse24Hour": { "type": "boolean" },
+    "clockShowSeconds": { "type": "boolean" },
+    "calendarFirstDayOfWeek": { "type": "string" },
+    "weatherUnits": { "type": "string", "enum": ["Metric", "Imperial"] },
+    "weatherRefreshMinutes": { "type": "integer", "minimum": 5, "maximum": 360 },
+    "weatherAutoLocation": { "type": "boolean" },
+    "weatherCity": { "type": "string" },
+    "weatherLatitude": { "type": "number", "minimum": -90, "maximum": 90 },
+    "weatherLongitude": { "type": "number", "minimum": -180, "maximum": 180 },
+    "diskSelectedDrive": { "type": "string" },
+    "networkSelectedAdapterId": { "type": "string" },
+    "activeWidgets": { "type": "array", "items": { "type": "object" } }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "startWithWindows": true,
+  "startMinimizedToTray": true,
+  "closeMainWindowToTray": true,
+  "safeStartLastRun": false,
+  "activeLayoutName": "Default",
+  "enableAutomaticUpdatesCheck": false,
+  "updateChannel": "stable",
+  "allowWebParserNetwork": true,
+  "allowWeatherNetwork": true,
+  "telemetryOptIn": false,
+  "autoRefreshSkinsOnFileChange": true,
+  "enableGameMode": true,
+  "gameModeProcessNames": []
+}

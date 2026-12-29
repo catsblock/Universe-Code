@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MonitoringSettings",
+  "type": "object",
+  "required": ["schemaVersion", "enabled", "activeIntervalMs", "idleIntervalMs"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "enabled": { "type": "boolean" },
+    "activeIntervalMs": { "type": "integer", "minimum": 500, "maximum": 30000 },
+    "idleIntervalMs": { "type": "integer", "minimum": 1000, "maximum": 60000 },
+    "historySampleCount": { "type": "integer", "minimum": 10, "maximum": 300 },
+    "enableCpuTemperature": { "type": "boolean" },
+    "enableGpuTelemetry": { "type": "boolean" },
+    "enableDiskActivity": { "type": "boolean" },
+    "enableWifiTelemetry": { "type": "boolean" },
+    "throttleWhenHidden": { "type": "boolean" }
+  }
+}

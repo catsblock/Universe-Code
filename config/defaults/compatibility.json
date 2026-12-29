@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "rainmeterRuntimeMode": "Managed",
+  "upstreamRainmeterExecutablePath": "",
+  "defaultSkinZoom": 1.0,
+  "suppressHiddenSkinUpdates": true,
+  "requireScriptApproval": true,
+  "requirePluginApproval": true,
+  "requireRunCommandApproval": true,
+  "allowThirdPartyPlugins": false,
+  "backupSkinsBeforeOverwrite": true,
+  "preserveVariablesOnMerge": true,
+  "logDebugSkinMessages": false,
+  "maxArchiveExtractedBytes": 536870912,
+  "maxArchiveEntries": 10000
+}

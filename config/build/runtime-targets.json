@@ -1,0 +1,10 @@
+{
+  "product": "Universe Widgets By CatsBlock",
+  "version": "1.0.0",
+  "runtimeIdentifiers": [
+    { "rid": "win-x86", "peMachine": "0x014C", "runner": "windows-latest" },
+    { "rid": "win-x64", "peMachine": "0x8664", "runner": "windows-latest" },
+    { "rid": "win-arm64", "peMachine": "0xAA64", "runner": "windows-11-arm" }
+  ],
+  "rainmeterReference": "5.0.3.5430"
+}
