@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-28)
+
+- Fixed Windows uninstallation failure by adding graceful IPC `SHUTDOWN` handling and `ApplicationProcessManager.StopRunningInstances` to close background tray processes before removing files or installing upgrades.
+- Rewrote `UninstallerEngine` with target directory validation, retry-based file and bottom-up directory deletion, real error logging and exit codes (`0`-`4`), deferred post-exit self-deletion for `UniverseWidgets-Uninstall.exe` and `%TEMP%\.net\UniverseWidgets-*`, cleanup of empty `CatsBlock` vendor and Start Menu directories, and optional `--remove-data` support (preserving `%APPDATA%\CatsBlock\UniverseWidgets` by default).
+- Fixed Windows application registration (`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\CatsBlock.UniverseWidgets`) with `DisplayIcon` `,0` index, `--dir` in `UninstallString`/`QuietUninstallString`, `InstallDate`, `VersionMajor`/`VersionMinor`, `URLInfoAbout`, and manifest-backed `DisplayVersion`.
+- Fixed GUI uninstaller ignoring `--dir` and deferred registry key removal until after file deletion succeeds.
+
 ## 1.0.1 (2026-12-28)
 
 - Fixed Windows startup crash (`EntryPointNotFoundException: Unable to find an entry point named 'ExtractIconW' in DLL 'user32.dll'`) by moving `ExtractIconW` to `shell32.dll`, guarding handle extraction with a fallback system icon, and adding `TaskbarCreated` tray recovery.

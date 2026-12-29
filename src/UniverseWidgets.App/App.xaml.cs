@@ -70,6 +70,13 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+        if (e.Args.Any(a => a.Equals("--shutdown", StringComparison.OrdinalIgnoreCase)))
+        {
+            SingleInstanceCoordinator.TrySendToPrimary("SHUTDOWN");
+            Shutdown(0);
+            return;
+        }
+
         _backgroundMode = e.Args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
         bool safeStart = e.Args.Any(a => a.Equals("--safe-start", StringComparison.OrdinalIgnoreCase));
 
@@ -365,6 +372,13 @@ public partial class App : System.Windows.Application
 
     private void OnSecondInstanceCommand(object? sender, string cmd)
     {
+        if (cmd.Equals("SHUTDOWN", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger?.Info("Lifecycle", "Graceful shutdown requested via IPC.");
+            Dispatcher.BeginInvoke(ExitApplication);
+            return;
+        }
+
         Dispatcher.Invoke(() =>
         {
             if (cmd.StartsWith("INSTALL:", StringComparison.OrdinalIgnoreCase) && _mainViewModel is not null)

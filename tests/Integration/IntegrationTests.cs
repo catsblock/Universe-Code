@@ -7,6 +7,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Shell;
+using Microsoft.Win32;
 using UniverseWidgets.App.Resources;
 using UniverseWidgets.App.ViewModels;
 using UniverseWidgets.App.Views;
@@ -320,5 +321,101 @@ public sealed class IntegrationTests
         thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(15)));
         Assert.Null(captured);
+    }
+
+    [Fact]
+    public void Uninstaller_RejectsUnsafeDirectory_WithoutDeletingFiles()
+    {
+        string temp = Path.Combine(Path.GetTempPath(), $"uw-unsafe-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(temp);
+        string sentinel = Path.Combine(temp, "unrelated.txt");
+        File.WriteAllText(sentinel, "keep me");
+        try
+        {
+            var resUnrecognized = UninstallerEngine.Uninstall(temp, removeUserData: false, cleanRegistry: false, cleanShortcuts: false, stopProcesses: false);
+            Assert.False(resUnrecognized.Success);
+            Assert.Equal(UninstallerEngine.ExitInvalidDirectory, resUnrecognized.ExitCode);
+            Assert.True(File.Exists(sentinel));
+
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            Assert.False(UninstallerEngine.IsSafeInstallDirectory(desktop));
+            var resDesktop = UninstallerEngine.Uninstall(desktop, removeUserData: false, cleanRegistry: false, cleanShortcuts: false, stopProcesses: false);
+            Assert.False(resDesktop.Success);
+            Assert.Equal(UninstallerEngine.ExitInvalidDirectory, resDesktop.ExitCode);
+        }
+        finally
+        {
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        }
+    }
+
+    [Fact]
+    public void Uninstaller_RemovesNestedDirectories_AndInstallRoot()
+    {
+        string temp = Path.Combine(Path.GetTempPath(), $"uw-nested-{Guid.NewGuid():N}");
+        string installDir = Path.Combine(temp, "CatsBlock", "UniverseWidgets");
+        string subDir = Path.Combine(installDir, "pt-BR");
+        Directory.CreateDirectory(subDir);
+        File.WriteAllText(Path.Combine(installDir, "UniverseWidgets.marker"), "marker");
+        string readOnlyFile = Path.Combine(subDir, "resource.dll");
+        File.WriteAllText(readOnlyFile, "res");
+        File.SetAttributes(readOnlyFile, FileAttributes.ReadOnly);
+        try
+        {
+            var res = UninstallerEngine.Uninstall(installDir, removeUserData: false, cleanRegistry: false, cleanShortcuts: false, stopProcesses: false);
+            Assert.True(res.Success, res.Message);
+            Assert.Equal(UninstallerEngine.ExitSuccess, res.ExitCode);
+            Assert.False(Directory.Exists(installDir));
+            Assert.False(Directory.Exists(Path.Combine(temp, "CatsBlock")));
+        }
+        finally
+        {
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        }
+    }
+
+    [Fact]
+    public void InstallerRegistry_WritesCompleteArpMetadata_WithoutDuplicates()
+    {
+        string temp = Path.Combine(Path.GetTempPath(), $"uw-arp-{Guid.NewGuid():N}");
+        string testKeyRoot = $@"Software\CatsBlockTests\Uninstall-{Guid.NewGuid():N}";
+        string testKeyPath = $@"{testKeyRoot}\CatsBlock.UniverseWidgets";
+        Directory.CreateDirectory(temp);
+        string appExe = Path.Combine(temp, "UniverseWidgets.exe");
+        string uninstExe = Path.Combine(temp, "UniverseWidgets-Uninstall.exe");
+        File.WriteAllBytes(appExe, new byte[2048]);
+        File.WriteAllBytes(uninstExe, new byte[4096]);
+
+        try
+        {
+            InstallerEngine.RegisterUninstallKey(temp, appExe, uninstExe, "1.0.2", testKeyPath);
+            InstallerEngine.RegisterUninstallKey(temp, appExe, uninstExe, "1.0.2", testKeyPath);
+
+            using var root = Registry.CurrentUser.OpenSubKey(testKeyRoot, writable: false);
+            Assert.NotNull(root);
+            Assert.Single(root!.GetSubKeyNames());
+
+            using var key = Registry.CurrentUser.OpenSubKey(testKeyPath, writable: false);
+            Assert.NotNull(key);
+            Assert.Equal("Universe Widgets By CatsBlock", key!.GetValue("DisplayName"));
+            Assert.Equal("CatsBlock Corporation", key.GetValue("Publisher"));
+            Assert.Equal("1.0.2", key.GetValue("DisplayVersion"));
+            Assert.Equal(Path.GetFullPath(temp), key.GetValue("InstallLocation"));
+            Assert.Equal($"{appExe},0", key.GetValue("DisplayIcon"));
+            Assert.Contains("--dir", key.GetValue("UninstallString")?.ToString());
+            Assert.Contains("--silent", key.GetValue("QuietUninstallString")?.ToString());
+            Assert.Contains("--dir", key.GetValue("QuietUninstallString")?.ToString());
+            Assert.NotNull(key.GetValue("InstallDate"));
+            Assert.Equal(1, key.GetValue("NoModify"));
+            Assert.Equal(1, key.GetValue("NoRepair"));
+            Assert.Equal(1, key.GetValue("VersionMajor"));
+            Assert.Equal(0, key.GetValue("VersionMinor"));
+            Assert.True(Convert.ToInt32(key.GetValue("EstimatedSize")) > 0);
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(testKeyRoot, throwOnMissingSubKey: false);
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        }
     }
 }

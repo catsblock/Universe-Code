@@ -217,7 +217,7 @@
     "Settings.RequireRunCommandApproval": "Require approval before executing RunCommand measures",
     "Settings.BackupOnOverwrite": "Back up existing skins before overwriting",
     "Settings.CheckUpdates": "Enable manual update channel metadata",
-    "Settings.AboutVersion": "Version 1.0.1 by CatsBlock Corporation",
+    "Settings.AboutVersion": "Version 1.0.2 by CatsBlock Corporation",
     "Window.Minimize": "Minimize",
     "Window.Maximize": "Maximize",
     "Window.Restore": "Restore",

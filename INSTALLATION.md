@@ -38,4 +38,12 @@ Unsigned builds are labeled as unsigned on the release page until SignPath Found
 
 ## Uninstallation
 
-Use Windows Installed Apps or run `UniverseWidgets-Uninstall.exe`. User settings, layouts, and installed skins in `%APPDATA%\CatsBlock\UniverseWidgets` are preserved unless you explicitly check the removal option.
+Use Windows **Settings > Apps > Installed apps**, **Control Panel > Programs and Features**, or run `UniverseWidgets-Uninstall.exe` directly. The uninstaller closes running background instances gracefully, removes application binaries, subdirectories, shortcuts, startup entries, uninstall registration, and temporary extraction files, and schedules post-exit cleanup for the uninstaller binary itself.
+
+User settings, layouts, and installed skins in `%APPDATA%\CatsBlock\UniverseWidgets` are preserved by default unless you check the removal option or pass `--remove-data`.
+
+```powershell
+UniverseWidgets-Uninstall.exe --silent --dir "C:\Path\To\Install" [--remove-data] [--no-shortcuts] [--no-registry]
+```
+
+Exit codes: `0` success, `1` fatal error/cancelled, `2` invalid or unsafe install directory, `3` failed to stop running processes, `4` incomplete removal (details written to `%TEMP%\UniverseWidgets-Uninstall-Error.log`).
