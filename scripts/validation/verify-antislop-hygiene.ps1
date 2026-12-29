@@ -10,7 +10,7 @@ $excludedDir = '(^|[\\/])(\.git|bin|obj|publish|artifacts|TestResults|third_part
 $files = Get-ChildItem -Path $RepoRoot -File -Recurse | Where-Object {
     $rel = $_.FullName.Substring($RepoRoot.Length + 1)
     if ($rel -match $excludedDir) { return $false }
-    return $_.Extension -in @('.cs', '.xaml', '.json', '.md', '.yml', '.yaml', '.ps1', '.props', '.csproj')
+    return $_.Extension -in @('.cs', '.xaml', '.json', '.md', '.yml', '.yaml', '.ps1', '.props', '.csproj', '.xml')
 }
 
 $emDash = [char]0x2014

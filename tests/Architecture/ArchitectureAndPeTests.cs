@@ -74,4 +74,31 @@ public sealed class ArchitectureAndPeTests
             }
         }
     }
+
+    [Fact]
+    public void SignPathConfigs_AndApplicationIcon_ArePresentAndValid()
+    {
+        string root = FindRepoRoot();
+        string innerPath = Path.Combine(root, "config", "signpath", "artifact-configuration-inner.xml");
+        string installerPath = Path.Combine(root, "config", "signpath", "artifact-configuration-installer.xml");
+        string policyPath = Path.Combine(root, "CODE_SIGNING_POLICY.md");
+        string iconPath = Path.Combine(root, "assets", "icons", "universe-widgets.ico");
+
+        Assert.True(File.Exists(iconPath));
+        Assert.True(new FileInfo(iconPath).Length > 100);
+
+        XNamespace sp = "http://signpath.io/artifact-configuration/v1";
+        foreach (var xmlPath in new[] { innerPath, installerPath })
+        {
+            var doc = XDocument.Load(xmlPath);
+            Assert.Equal(sp + "artifact-configuration", doc.Root?.Name);
+            var peSet = doc.Descendants(sp + "pe-file-set").Single();
+            Assert.Equal("Universe Widgets By CatsBlock", peSet.Attribute("product-name")?.Value);
+            Assert.Equal("CatsBlock Corporation", peSet.Attribute("company-name")?.Value);
+            Assert.Contains(doc.Descendants(sp + "authenticode-sign"), _ => true);
+        }
+
+        string policy = File.ReadAllText(policyPath);
+        Assert.Contains("Free code signing provided by SignPath.io, certificate by SignPath Foundation", policy);
+    }
 }

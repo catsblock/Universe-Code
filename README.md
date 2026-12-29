@@ -11,16 +11,32 @@ A native Windows 10 and Windows 11 desktop customization platform by CatsBlock C
 - **Localization**: External JSON language packs (`en-US` and `pt-BR` bundled), pluralization, RTL layout flow support, and zero hardcoded XAML UI strings.
 - **Multi-Architecture Builds**: Native `win-x86`, `win-x64`, and `win-arm64` executables built and PE-header verified via GitHub Actions.
 
+## Code Signing Policy
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for the certificate arrangement, publisher distinction, approval process, and privacy statement. When approved and configured, Windows signatures will identify **SignPath Foundation** as the certificate holder, while product metadata identifies **Universe Widgets By CatsBlock** / **CatsBlock Corporation**. Releases clearly distinguish signed and unsigned artifacts; only artifacts whose Authenticode signatures pass verification in GitHub Actions are labeled as signed.
+
+Verify a downloaded Windows executable signature in PowerShell:
+
+```powershell
+Get-AuthenticodeSignature .\UniverseWidgets-Setup-win-x64.exe | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+```
+
+A valid signature confirms publisher identity and integrity, though Microsoft Defender SmartScreen warnings are governed independently by Microsoft reputation systems.
+
 ## Documentation
 
 - [DESIGN.md](DESIGN.md)
 - [BUILDING.md](BUILDING.md)
 - [INSTALLATION.md](INSTALLATION.md)
 - [COMPATIBILITY.md](COMPATIBILITY.md)
+- [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
 - [SECURITY.md](SECURITY.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [CHANGELOG.md](CHANGELOG.md)
 - [docs/architecture/overview.md](docs/architecture/overview.md)
+- [docs/security/signpath-setup.md](docs/security/signpath-setup.md)
 
 ## License
 

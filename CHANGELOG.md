@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2026-12-28)
+
+- Fixed Windows startup crash (`EntryPointNotFoundException: Unable to find an entry point named 'ExtractIconW' in DLL 'user32.dll'`) by moving `ExtractIconW` to `shell32.dll`, guarding handle extraction with a fallback system icon, and adding `TaskbarCreated` tray recovery.
+- Hardened startup diagnostics with global exception handlers (`DispatcherUnhandledException`, `AppDomain.CurrentDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`), startup milestone logging, isolated tray initialization, and fatal error reporting to `%APPDATA%\CatsBlock\UniverseWidgets\logs\startup-errors.log`.
+- Added embedded multi-size `universe-widgets.ico` application icon for App, Setup, and Uninstaller, and switched theme switching to explicit `pack://application:,,,` URIs.
+- Fixed `MainWindow` navigation binding by adding `CurrentSectionIndex` to `MainViewModel` and setting `WorkingDirectory` when launching from Setup and reading `DisplayVersion` dynamically in `InstallerEngine`.
+- Redesigned the `MainWindow` title bar with `WindowChrome`, vector icon mark, telemetry divider, and minimalist Windows 11-inspired caption controls (minimize, state-aware maximize/restore, restrained close hover) with DWM dark mode and rounded corners support.
+- Added SignPath Foundation code-signing preparation: `CODE_SIGNING_POLICY.md`, XML artifact configurations under `config/signpath/`, `docs/security/signpath-setup.md`, `scripts/validation/verify-authenticode.ps1`, two-stage `build-packages.ps1`, and `.github/workflows/signpath-release.yml` (publishes honestly labeled unsigned artifacts until SignPath Foundation approval and credentials are configured).
+
 ## 1.0.0 (2026-12-28)
 
 - Initial release of Universe Widgets By CatsBlock (`catsblock/Universe-Code`).

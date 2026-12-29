@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\src\UniverseWidgets.Core\UniverseWidgets.Core.csproj" />
     <ProjectReference Include="..\..\src\UniverseWidgets.Infrastructure\UniverseWidgets.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\UniverseWidgets.SkinManager\UniverseWidgets.SkinManager.csproj" />
+    <ProjectReference Include="..\..\src\UniverseWidgets.App\UniverseWidgets.App.csproj" />
     <ProjectReference Include="..\..\installer\UniverseWidgets.Installer\UniverseWidgets.Installer.csproj" />
     <ProjectReference Include="..\..\installer\UniverseWidgets.Uninstaller\UniverseWidgets.Uninstaller.csproj" />
   </ItemGroup>

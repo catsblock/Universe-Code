@@ -20,6 +20,22 @@ UniverseWidgets-Setup-win-x64.exe --silent --dir "C:\Path\To\Install" [--no-shor
 
 Extract `UniverseWidgets-Portable-<rid>.zip` to any writable folder. Because `portable.mode` is present beside `UniverseWidgets.exe`, settings, layouts, skins, and caches are stored in a sibling `Data\` folder.
 
+## Verifying Checksums and Signatures
+
+Compare the downloaded file hash against `SHA256SUMS.txt` from the GitHub Release:
+
+```powershell
+Get-FileHash .\UniverseWidgets-Setup-win-x64.exe -Algorithm SHA256
+```
+
+For releases explicitly labeled as signed (see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)), verify the Authenticode signature:
+
+```powershell
+Get-AuthenticodeSignature .\UniverseWidgets-Setup-win-x64.exe | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+```
+
+Unsigned builds are labeled as unsigned on the release page until SignPath Foundation approval and signing credentials are configured.
+
 ## Uninstallation
 
 Use Windows Installed Apps or run `UniverseWidgets-Uninstall.exe`. User settings, layouts, and installed skins in `%APPDATA%\CatsBlock\UniverseWidgets` are preserved unless you explicitly check the removal option.

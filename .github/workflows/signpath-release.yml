@@ -1,0 +1,267 @@
+name: Release (SignPath Ready)
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-and-sign:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x86
+            runner: windows-latest
+          - rid: win-x64
+            runner: windows-latest
+          - rid: win-arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve release version
+        id: meta
+        shell: pwsh
+        run: |
+          if ('${{ github.ref }}'.StartsWith('refs/tags/v')) {
+            $ver = '${{ github.ref_name }}'.TrimStart('v')
+          } else {
+            [xml]$bp = Get-Content Directory.Build.props
+            $ver = $bp.Project.PropertyGroup.Version
+          }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Output "Resolved release version: $ver (SignPath enabled: $env:SIGNPATH_ENABLED)"
+
+      - name: Run automated tests (${{ matrix.rid }})
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: |
+          dotnet build UniverseCode.sln -c Release --nologo
+          dotnet test UniverseCode.sln -c Release --no-build --nologo
+
+      - name: Stage project binaries for signing (${{ matrix.rid }})
+        shell: pwsh
+        run: |
+          ./scripts/release/build-packages.ps1 `
+            -Runtime ${{ matrix.rid }} `
+            -Mode StageInner `
+            -OutputDir artifacts `
+            -ExpectedVersion '${{ steps.meta.outputs.version }}'
+
+      - name: Upload unsigned inner binaries (${{ matrix.rid }})
+        id: upload_inner
+        uses: actions/upload-artifact@v4
+        with:
+          name: signpath-inner-${{ matrix.rid }}
+          path: artifacts/signpath-inner-${{ matrix.rid }}.zip
+
+      - name: Submit inner binaries to SignPath Foundation (${{ matrix.rid }})
+        if: env.SIGNPATH_ENABLED == 'true'
+        uses: SignPath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INNER_ARTIFACT_CONFIG_SLUG }}
+          github-artifact-id: ${{ steps.upload_inner.outputs.artifact-id }}
+          wait-for-completion: 'true'
+          output-artifact-directory: artifacts/signed-inner-${{ matrix.rid }}
+          parameters: |
+            version: "${{ steps.meta.outputs.version }}"
+
+      - name: Apply and verify signed inner binaries (${{ matrix.rid }})
+        if: env.SIGNPATH_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          $signedDir = 'artifacts/signed-inner-${{ matrix.rid }}'
+          $stageDir = 'artifacts/stage-${{ matrix.rid }}'
+          $zips = Get-ChildItem -Path $signedDir -Filter '*.zip' -File
+          if ($zips.Count -gt 0) {
+            Expand-Archive -Path $zips[0].FullName -DestinationPath $stageDir -Force
+          } else {
+            Get-ChildItem -Path $signedDir -File | Copy-Item -Destination $stageDir -Force
+          }
+          $bins = Get-ChildItem -Path $stageDir -File | Where-Object {
+            $_.Name -eq 'UniverseWidgets.exe' -or
+            $_.Name -eq 'UniverseWidgets-Uninstall.exe' -or
+            $_.Name -eq 'UniverseWidgets.dll' -or
+            $_.Name -like 'UniverseWidgets.*.dll'
+          } | Select-Object -ExpandProperty FullName
+          ./scripts/validation/verify-authenticode.ps1 `
+            -Paths $bins `
+            -ExpectedVersion '${{ steps.meta.outputs.version }}' `
+            -RequireValidSignature
+
+      - name: Package Portable ZIP and Setup EXE (${{ matrix.rid }})
+        shell: pwsh
+        run: |
+          $params = @{
+            Runtime         = '${{ matrix.rid }}'
+            Mode            = 'PackageFromStage'
+            OutputDir       = 'artifacts'
+            ExpectedVersion = '${{ steps.meta.outputs.version }}'
+          }
+          if ($env:SIGNPATH_ENABLED -eq 'true') {
+            $params['RequireSignedInner'] = $true
+          }
+          ./scripts/release/build-packages.ps1 @params
+
+      - name: Upload unsigned Setup package (${{ matrix.rid }})
+        id: upload_setup
+        if: env.SIGNPATH_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signpath-setup-${{ matrix.rid }}
+          path: artifacts/signpath-setup-${{ matrix.rid }}.zip
+
+      - name: Submit Setup EXE to SignPath Foundation (${{ matrix.rid }})
+        if: env.SIGNPATH_ENABLED == 'true'
+        uses: SignPath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_ARTIFACT_CONFIG_SLUG }}
+          github-artifact-id: ${{ steps.upload_setup.outputs.artifact-id }}
+          wait-for-completion: 'true'
+          output-artifact-directory: artifacts/signed-setup-${{ matrix.rid }}
+          parameters: |
+            version: "${{ steps.meta.outputs.version }}"
+
+      - name: Verify signed Setup EXE and post-install integrity (${{ matrix.rid }})
+        if: env.SIGNPATH_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          $signedDir = 'artifacts/signed-setup-${{ matrix.rid }}'
+          $targetSetup = 'artifacts/UniverseWidgets-Setup-${{ matrix.rid }}.exe'
+          $zips = Get-ChildItem -Path $signedDir -Filter '*.zip' -File
+          if ($zips.Count -gt 0) {
+            Expand-Archive -Path $zips[0].FullName -DestinationPath $signedDir -Force
+          }
+          $signedExe = Get-ChildItem -Path $signedDir -Filter 'UniverseWidgets-Setup-*.exe' -File -Recurse | Select-Object -First 1
+          if (-not $signedExe) { throw 'Signed Setup executable not found in SignPath output.' }
+          Copy-Item $signedExe.FullName $targetSetup -Force
+
+          ./scripts/validation/verify-authenticode.ps1 `
+            -Paths @($targetSetup) `
+            -ExpectedVersion '${{ steps.meta.outputs.version }}' `
+            -RequireValidSignature
+
+          $installDir = Join-Path $env:RUNNER_TEMP 'uw-postinstall-verify-${{ matrix.rid }}'
+          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+          $proc = Start-Process -FilePath $targetSetup -ArgumentList '--silent', '--dir', "`"$installDir`"", '--no-shortcuts', '--no-registry', '--no-startup' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Silent install verification failed with exit code $($proc.ExitCode)" }
+
+          $installedBins = Get-ChildItem -Path $installDir -File | Where-Object {
+            $_.Name -eq 'UniverseWidgets.exe' -or
+            $_.Name -eq 'UniverseWidgets-Uninstall.exe' -or
+            $_.Name -eq 'UniverseWidgets.dll' -or
+            $_.Name -like 'UniverseWidgets.*.dll'
+          } | Select-Object -ExpandProperty FullName
+          ./scripts/validation/verify-authenticode.ps1 `
+            -Paths $installedBins `
+            -ExpectedVersion '${{ steps.meta.outputs.version }}' `
+            -RequireValidSignature
+
+          Remove-Item $installDir -Recurse -Force
+
+      - name: Verify unsigned artifact metadata (${{ matrix.rid }})
+        if: env.SIGNPATH_ENABLED != 'true'
+        shell: pwsh
+        run: |
+          ./scripts/validation/verify-authenticode.ps1 `
+            -Paths @('artifacts/UniverseWidgets-Setup-${{ matrix.rid }}.exe') `
+            -ExpectedVersion '${{ steps.meta.outputs.version }}' `
+            -AllowUnsignedReport
+
+      - name: Upload release artifacts (${{ matrix.rid }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: |
+            artifacts/UniverseWidgets-Setup-${{ matrix.rid }}.exe
+            artifacts/UniverseWidgets-Portable-${{ matrix.rid }}.zip
+
+  publish-release:
+    needs: build-and-sign
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && 'true' || 'false' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd dist
+          sha256sum UniverseWidgets-Setup-*.exe UniverseWidgets-Portable-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          POLICY_URL="https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CODE_SIGNING_POLICY.md"
+          if [ "$SIGNPATH_ENABLED" = "true" ]; then
+            SIGNING_STATUS="Signing status: **SIGNED** (Authenticode signatures, certificate chains, timestamps, and metadata passed verification in GitHub Actions)."
+          else
+            SIGNING_STATUS="Signing status: **UNSIGNED** (SignPath Foundation approval and repository signing credentials are not yet configured). Do not treat these binaries as digitally signed."
+          fi
+
+          cat > release-notes.md <<EOF
+          # Universe Widgets By CatsBlock ${{ github.ref_name }}
+
+          Independent Windows desktop customization platform by CatsBlock Corporation featuring a native widget engine (17 built-in data-driven widgets), real hardware monitoring, weather integration, Windows Shell icon support, layout management, skin packaging, and Rainmeter 5.0.3 compatibility.
+
+          Supported platforms: Windows 10 and Windows 11 across \`win-x64\`, \`win-x86\`, and \`win-arm64\` (both Setup installer and Portable archive).
+
+          ## Code Signing Policy
+
+          Free code signing provided by SignPath.io, certificate by SignPath Foundation
+
+          ${SIGNING_STATUS}
+
+          - [Code Signing Policy](${POLICY_URL})
+          - [SignPath Foundation](https://signpath.org/)
+
+          When SignPath Foundation approval is active, Windows displays **SignPath Foundation** as the signing certificate holder, while product metadata identifies **Universe Widgets By CatsBlock** / **CatsBlock Corporation**.
+
+          ## Verification
+
+          Verify SHA-256 checksums against \`SHA256SUMS.txt\`:
+
+          \`\`\`powershell
+          Get-FileHash .\UniverseWidgets-Setup-win-x64.exe -Algorithm SHA256
+          \`\`\`
+
+          Verify Authenticode signature (applies to releases labeled as signed):
+
+          \`\`\`powershell
+          Get-AuthenticodeSignature .\UniverseWidgets-Setup-win-x64.exe | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+          \`\`\`
+          EOF
+
+          gh release create "${{ github.ref_name }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --verify-tag \
+            --title "Universe Widgets By CatsBlock ${{ github.ref_name }}" \
+            --notes-file release-notes.md

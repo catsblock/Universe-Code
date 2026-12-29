@@ -1,7 +1,5 @@
-name: Release
+name: Release (Manual Unsigned Fallback)
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:

@@ -13,3 +13,4 @@ Report security issues privately through GitHub Security Advisories on `catsbloc
 - **Native DLL Disclaimer**: Native Rainmeter DLL plugins run **in-process and are not sandboxed**. Only approve DLLs from sources you trust.
 - **Per-User Privileges**: Both Setup and the main application run with `asInvoker` privileges and require no administrator elevation.
 - **Checksum Verification**: Setup validates every extracted file against `payload.manifest.json` SHA-256 hashes, and GitHub Releases ship `SHA256SUMS.txt`.
+- **Code Signing Preparation**: Release workflows integrate with SignPath Foundation via `SignPath/github-action-submit-signing-request@v3` with manual approval and Authenticode verification. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and [docs/security/signpath-setup.md](docs/security/signpath-setup.md).
