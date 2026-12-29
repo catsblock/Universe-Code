@@ -34,11 +34,15 @@ public sealed class NativeTrayIcon : IDisposable
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr LoadIconW(IntPtr hInstance, IntPtr iconResource);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr ExtractIconW(IntPtr hInstance, string exeFileName, int iconIndex);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RegisterWindowMessageW(string lpString);
 
     private HwndSource? _hwndSource;
     private NotifyIconData _data;
+    private uint _taskbarCreatedMessage;
     private bool _added;
     private bool _ownsIcon;
 
@@ -62,15 +66,25 @@ public sealed class NativeTrayIcon : IDisposable
         };
         _hwndSource = new HwndSource(parameters);
         _hwndSource.AddHook(WndProc);
+        _taskbarCreatedMessage = RegisterWindowMessageW("TaskbarCreated");
 
         IntPtr icon = IntPtr.Zero;
         string? exe = Environment.ProcessPath;
         if (!string.IsNullOrEmpty(exe))
         {
-            icon = ExtractIconW(IntPtr.Zero, exe, 0);
-            if (icon != IntPtr.Zero)
+            try
             {
-                _ownsIcon = true;
+                IntPtr extracted = ExtractIconW(IntPtr.Zero, exe, 0);
+                if (extracted != IntPtr.Zero && extracted != new IntPtr(1))
+                {
+                    icon = extracted;
+                    _ownsIcon = true;
+                }
+            }
+            catch
+            {
+                icon = IntPtr.Zero;
+                _ownsIcon = false;
             }
         }
 
@@ -108,6 +122,14 @@ public sealed class NativeTrayIcon : IDisposable
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (_taskbarCreatedMessage != 0 && (uint)msg == _taskbarCreatedMessage && _added)
+        {
+            _data.Flags = NifMessage | NifIcon | NifTip;
+            Shell_NotifyIconW(NimAdd, ref _data);
+            handled = true;
+            return IntPtr.Zero;
+        }
+
         if ((uint)msg == TrayCallbackMessage)
         {
             uint mouseMsg = (uint)lParam.ToInt64();

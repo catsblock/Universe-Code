@@ -35,14 +35,34 @@ public partial class App : System.Windows.Application
     private RainmeterSkinDesktopHost? _skinHost;
     private MainWindow? _mainWindow;
     private MainViewModel? _mainViewModel;
+    private UniverseWidgets.Core.Interfaces.IAppLogger? _logger;
+    private AppPaths? _paths;
+    private bool _backgroundMode;
     private bool _explicitExit;
 
     [STAThread]
     public static void Main(string[] args)
     {
-        var app = new App();
-        app.InitializeComponent();
-        app.Run();
+        try
+        {
+            var app = new App();
+            app.InitializeComponent();
+            app.Run();
+        }
+        catch (Exception ex)
+        {
+            string logPath = WriteFallbackCrashReport("Main", ex);
+            bool silent = args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
+            if (!silent)
+            {
+                MessageBox.Show(
+                    $"Universe Widgets encountered a fatal startup error.\n\n{ex.Message}\n\nDetails were saved to:\n{logPath}",
+                    "Universe Widgets By CatsBlock",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            Environment.ExitCode = 1;
+        }
     }
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -50,105 +70,204 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        bool backgroundMode = e.Args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
+        _backgroundMode = e.Args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
         bool safeStart = e.Args.Any(a => a.Equals("--safe-start", StringComparison.OrdinalIgnoreCase));
 
-        _singleInstance = new SingleInstanceCoordinator();
-        if (!_singleInstance.IsPrimaryInstance)
+        RegisterGlobalExceptionHandlers();
+
+        try
         {
-            string? pkg = e.Args.FirstOrDefault(File.Exists);
-            SingleInstanceCoordinator.TrySendToPrimary(pkg is not null ? $"INSTALL:{pkg}" : "ACTIVATE");
-            Shutdown(0);
-            return;
+            _singleInstance = new SingleInstanceCoordinator();
+            if (!_singleInstance.IsPrimaryInstance)
+            {
+                string? pkg = e.Args.FirstOrDefault(File.Exists);
+                SingleInstanceCoordinator.TrySendToPrimary(pkg is not null ? $"INSTALL:{pkg}" : "ACTIVATE");
+                Shutdown(0);
+                return;
+            }
+
+            _singleInstance.CommandReceived += OnSecondInstanceCommand;
+            _singleInstance.StartServer();
+
+            var paths = new AppPaths();
+            paths.EnsureCreated();
+            _paths = paths;
+            UniverseWidgets.Core.Interfaces.IAppLogger logger = new RollingFileLogger(paths);
+            _logger = logger;
+            logger.Info("Startup", $"Startup begin (background={_backgroundMode}, safeStart={safeStart}, cwd={Environment.CurrentDirectory}, base={AppContext.BaseDirectory}).");
+
+            var configStore = new AtomicConfigurationStore(paths, logger);
+            var prefs = new AppPreferencesUseCase(configStore);
+            var security = new SecurityPolicyService(configStore);
+            await security.LoadAsync();
+
+            var localization = new LocalizationService();
+            localization.LoadPacksFromDirectories([
+                Path.Combine(AppContext.BaseDirectory, "locales"),
+                paths.UserLocalesDirectory
+            ]);
+            LocalizationProxy.Instance.Bind(localization);
+
+            var appSettings = await prefs.LoadAppAsync();
+            var appearance = await prefs.LoadAppearanceAsync();
+            var widgetsSettings = await prefs.LoadWidgetsAsync();
+            var monitoringSettings = await prefs.LoadMonitoringAsync();
+            var locSettings = await prefs.LoadLocalizationAsync();
+            var compatSettings = await prefs.LoadCompatibilityAsync();
+            logger.Info("Startup", "Configuration loaded.");
+
+            localization.SetCulture(locSettings.Culture);
+            ApplyTheme(appearance.ThemeMode);
+            logger.Info("Startup", $"Theme applied ({appearance.ThemeMode}).");
+
+            var telemetryProvider = new WindowsHardwareTelemetryProvider();
+            _monitoring = new HardwareMonitoringCoordinator(telemetryProvider, logger, monitoringSettings);
+            var weather = new OpenMeteoWeatherProvider(paths, logger);
+            var audio = new WindowsAudioService();
+            var icons = new WindowsShellIconProvider();
+            var monitors = new WindowsMonitorService();
+            var startup = new WindowsRegistryStartupService();
+            var calendarEvents = new JsonCalendarEventSource(configStore);
+            var layouts = new LayoutManagerService(paths);
+            var installer = new SkinPackageInstaller(paths, logger);
+            var packager = new RmskinPackager();
+
+            _widgetRuntime = new WidgetRuntimeManager(
+                _monitoring, weather, audio, icons, logger, widgetsSettings,
+                () => _mainViewModel?.AppSettings.AllowWeatherNetwork ?? appSettings.AllowWeatherNetwork,
+                calendarEvents);
+
+            _skinHost = new RainmeterSkinDesktopHost(
+                paths, _monitoring, logger,
+                () => _mainViewModel?.CompatibilitySettings.SuppressHiddenSkinUpdates ?? compatSettings.SuppressHiddenSkinUpdates,
+                () => _mainViewModel?.AppSettings.AutoRefreshSkinsOnFileChange ?? appSettings.AutoRefreshSkinsOnFileChange,
+                _ => _mainViewModel?.AppSettings.AllowWebParserNetwork ?? appSettings.AllowWebParserNetwork,
+                (prog, _) => !(_mainViewModel?.CompatibilitySettings.RequireRunCommandApproval ?? compatSettings.RequireRunCommandApproval)
+                             || security.IsApproved(SecurityPermissionKind.RunCommand, prog));
+
+            _mainViewModel = new MainViewModel(
+                paths, logger, configStore, prefs, security, localization,
+                _monitoring, _widgetRuntime, _skinHost, monitors, startup, icons,
+                layouts, installer, packager,
+                appSettings, appearance, widgetsSettings, monitoringSettings, locSettings, compatSettings,
+                safeStart);
+
+            _mainViewModel.ThemeChangeRequested += (_, mode) => ApplyTheme(mode);
+
+            _mainWindow = new MainWindow(_mainViewModel, () => _explicitExit);
+            MainWindow = _mainWindow;
+            logger.Info("Startup", "MainWindow initialized.");
+
+            _monitoring.Start();
+            _widgetRuntime.Start();
+
+            if (!safeStart)
+            {
+                await _mainViewModel.RestoreActiveWidgetsAsync();
+            }
+            else
+            {
+                logger.Warn("Startup", "Safe Start enabled: auto-loading widgets and third-party skins suspended.");
+            }
+
+            try
+            {
+                SetupTrayIcon(localization, logger);
+                logger.Info("Startup", "Tray icon initialized.");
+            }
+            catch (Exception trayEx)
+            {
+                WriteCrashReport("SetupTrayIcon", trayEx);
+            }
+
+            if (!_backgroundMode)
+            {
+                _mainWindow.Show();
+                _mainWindow.Activate();
+            }
+            else
+            {
+                logger.Info("Startup", "Started in background mode; main window hidden.");
+            }
+
+            logger.Info("Startup", "Startup complete.");
         }
-
-        _singleInstance.CommandReceived += OnSecondInstanceCommand;
-        _singleInstance.StartServer();
-
-        var paths = new AppPaths();
-        paths.EnsureCreated();
-        UniverseWidgets.Core.Interfaces.IAppLogger logger = new RollingFileLogger(paths);
-        var configStore = new AtomicConfigurationStore(paths, logger);
-        var prefs = new AppPreferencesUseCase(configStore);
-        var security = new SecurityPolicyService(configStore);
-        await security.LoadAsync();
-
-        var localization = new LocalizationService();
-        localization.LoadPacksFromDirectories([
-            Path.Combine(AppContext.BaseDirectory, "locales"),
-            paths.UserLocalesDirectory
-        ]);
-        LocalizationProxy.Instance.Bind(localization);
-
-        var appSettings = await prefs.LoadAppAsync();
-        var appearance = await prefs.LoadAppearanceAsync();
-        var widgetsSettings = await prefs.LoadWidgetsAsync();
-        var monitoringSettings = await prefs.LoadMonitoringAsync();
-        var locSettings = await prefs.LoadLocalizationAsync();
-        var compatSettings = await prefs.LoadCompatibilityAsync();
-
-        localization.SetCulture(locSettings.Culture);
-        ApplyTheme(appearance.ThemeMode);
-
-        var telemetryProvider = new WindowsHardwareTelemetryProvider();
-        _monitoring = new HardwareMonitoringCoordinator(telemetryProvider, logger, monitoringSettings);
-        var weather = new OpenMeteoWeatherProvider(paths, logger);
-        var audio = new WindowsAudioService();
-        var icons = new WindowsShellIconProvider();
-        var monitors = new WindowsMonitorService();
-        var startup = new WindowsRegistryStartupService();
-        var calendarEvents = new JsonCalendarEventSource(configStore);
-        var layouts = new LayoutManagerService(paths);
-        var installer = new SkinPackageInstaller(paths, logger);
-        var packager = new RmskinPackager();
-
-        _widgetRuntime = new WidgetRuntimeManager(
-            _monitoring, weather, audio, icons, logger, widgetsSettings,
-            () => _mainViewModel?.AppSettings.AllowWeatherNetwork ?? appSettings.AllowWeatherNetwork,
-            calendarEvents);
-
-        _skinHost = new RainmeterSkinDesktopHost(
-            paths, _monitoring, logger,
-            () => _mainViewModel?.CompatibilitySettings.SuppressHiddenSkinUpdates ?? compatSettings.SuppressHiddenSkinUpdates,
-            () => _mainViewModel?.AppSettings.AutoRefreshSkinsOnFileChange ?? appSettings.AutoRefreshSkinsOnFileChange,
-            _ => _mainViewModel?.AppSettings.AllowWebParserNetwork ?? appSettings.AllowWebParserNetwork,
-            (prog, _) => !(_mainViewModel?.CompatibilitySettings.RequireRunCommandApproval ?? compatSettings.RequireRunCommandApproval)
-                         || security.IsApproved(SecurityPermissionKind.RunCommand, prog));
-
-        _mainViewModel = new MainViewModel(
-            paths, logger, configStore, prefs, security, localization,
-            _monitoring, _widgetRuntime, _skinHost, monitors, startup, icons,
-            layouts, installer, packager,
-            appSettings, appearance, widgetsSettings, monitoringSettings, locSettings, compatSettings,
-            safeStart);
-
-        _mainViewModel.ThemeChangeRequested += (_, mode) => ApplyTheme(mode);
-
-        _mainWindow = new MainWindow(_mainViewModel, () => _explicitExit);
-        MainWindow = _mainWindow;
-
-        _monitoring.Start();
-        _widgetRuntime.Start();
-
-        if (!safeStart)
+        catch (Exception ex)
         {
-            await _mainViewModel.RestoreActiveWidgetsAsync();
+            string logPath = WriteCrashReport("OnStartup", ex);
+            if (!_backgroundMode)
+            {
+                MessageBox.Show(
+                    $"Universe Widgets failed to start.\n\n{ex.Message}\n\nDetails were saved to:\n{logPath}",
+                    "Universe Widgets By CatsBlock",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            Shutdown(1);
         }
-        else
-        {
-            logger.Warn("Startup", "Safe Start enabled: auto-loading widgets and third-party skins suspended.");
-        }
+    }
 
-        SetupTrayIcon(localization, logger);
+    private void RegisterGlobalExceptionHandlers()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            string logPath = WriteCrashReport("DispatcherUnhandledException", args.Exception);
+            args.Handled = true;
+            if (!_backgroundMode && _mainWindow is not { IsVisible: true })
+            {
+                MessageBox.Show(
+                    $"Universe Widgets encountered an unexpected UI error.\n\n{args.Exception.Message}\n\nDetails were saved to:\n{logPath}",
+                    "Universe Widgets By CatsBlock",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        };
 
-        if (!backgroundMode)
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
-            _mainWindow.Show();
-        }
-        else
+            if (args.ExceptionObject is Exception ex)
+            {
+                WriteCrashReport($"AppDomain.UnhandledException (terminating={args.IsTerminating})", ex);
+            }
+            else
+            {
+                WriteCrashReport($"AppDomain.UnhandledException (terminating={args.IsTerminating})",
+                    new Exception(args.ExceptionObject?.ToString() ?? "Unknown unhandled exception object."));
+            }
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
         {
-            logger.Info("Startup", "Started in background mode; main window hidden.");
+            WriteCrashReport("TaskScheduler.UnobservedTaskException", args.Exception);
+            args.SetObserved();
+        };
+    }
+
+    private string WriteCrashReport(string context, Exception ex)
+    {
+        _logger?.Error("Crash", $"{context}: {ex}");
+        return WriteFallbackCrashReport(context, ex, _paths?.LogsDirectory);
+    }
+
+    private static string WriteFallbackCrashReport(string context, Exception ex, string? logsDirectory = null)
+    {
+        string targetDir = logsDirectory ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "CatsBlock",
+            "UniverseWidgets",
+            "logs");
+        string logFile = Path.Combine(targetDir, "startup-errors.log");
+        try
+        {
+            Directory.CreateDirectory(targetDir);
+            string entry = $"[{DateTimeOffset.UtcNow:O}] [{context}] (cwd={Environment.CurrentDirectory}, pid={Environment.ProcessId})\n{ex}\n\n";
+            File.AppendAllText(logFile, entry);
         }
+        catch
+        {
+            // Logging must not throw while reporting an existing failure.
+        }
+        return logFile;
     }
 
     public void ApplyTheme(ThemeMode mode)
@@ -168,7 +287,11 @@ public partial class App : System.Windows.Application
             }
         }
 
-        var dictUri = new Uri(effective == ThemeMode.Light ? "Themes/LightTheme.xaml" : "Themes/DarkTheme.xaml", UriKind.Relative);
+        var dictUri = new Uri(
+            effective == ThemeMode.Light
+                ? "pack://application:,,,/UniverseWidgets;component/Themes/LightTheme.xaml"
+                : "pack://application:,,,/UniverseWidgets;component/Themes/DarkTheme.xaml",
+            UriKind.Absolute);
         Resources.MergedDictionaries.Clear();
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = dictUri });
     }

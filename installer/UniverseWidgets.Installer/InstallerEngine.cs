@@ -166,7 +166,8 @@ public static class InstallerEngine
         if (key is null) return;
 
         key.SetValue("DisplayName", "Universe Widgets By CatsBlock");
-        key.SetValue("DisplayVersion", "1.0.0");
+        string displayVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.1";
+        key.SetValue("DisplayVersion", displayVersion);
         key.SetValue("Publisher", "CatsBlock Corporation");
         key.SetValue("InstallLocation", installDir);
         key.SetValue("DisplayIcon", appExe);

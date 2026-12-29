@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>UniverseWidgets.App</RootNamespace>
     <AssemblyName>UniverseWidgets</AssemblyName>
+    <ApplicationIcon>..\..\assets\icons\universe-widgets.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
   </PropertyGroup>

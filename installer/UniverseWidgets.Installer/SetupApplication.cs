@@ -139,7 +139,14 @@ public sealed class SetupWindow : Window
         _launchButton.Click += (_, _) =>
         {
             string exe = Path.Combine(_dirBox.Text, "UniverseWidgets.exe");
-            if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
+            if (File.Exists(exe))
+            {
+                Process.Start(new ProcessStartInfo(exe)
+                {
+                    UseShellExecute = true,
+                    WorkingDirectory = _dirBox.Text
+                });
+            }
             Close();
         };
 

@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>UniverseWidgets-Uninstall</AssemblyName>
     <RootNamespace>UniverseWidgets.Uninstaller</RootNamespace>
+    <ApplicationIcon>..\..\assets\icons\universe-widgets.ico</ApplicationIcon>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
   </PropertyGroup>
   <ItemGroup>
