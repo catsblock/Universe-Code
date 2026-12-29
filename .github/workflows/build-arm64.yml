@@ -1,0 +1,34 @@
+name: Build ARM64
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish win-arm64
+        run: dotnet publish src/UniverseWidgets.App/UniverseWidgets.App.csproj -c Release -r win-arm64 --self-contained true -o artifacts/app-win-arm64 --nologo
+      - name: Verify PE architecture (ARM64)
+        shell: pwsh
+        run: ./scripts/validation/verify-pe-arch.ps1 -Path artifacts/app-win-arm64/UniverseWidgets.exe -Expected arm64
+      - name: Generate SHA-256
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash artifacts/app-win-arm64/UniverseWidgets.exe -Algorithm SHA256).Hash
+          Set-Content artifacts/app-win-arm64/UniverseWidgets.exe.sha256 "$h  UniverseWidgets.exe" -Encoding ASCII
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universe-widgets-app-win-arm64
+          path: artifacts/app-win-arm64

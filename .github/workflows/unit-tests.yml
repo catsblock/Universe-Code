@@ -1,0 +1,26 @@
+name: Unit Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run Architecture, Unit, Localization, Hardware, and WidgetEngine tests
+        run: |
+          dotnet test tests/Architecture/UniverseWidgets.Tests.Architecture.csproj -c Release --nologo
+          dotnet test tests/Unit/UniverseWidgets.Tests.Unit.csproj -c Release --nologo
+          dotnet test tests/Localization/UniverseWidgets.Tests.Localization.csproj -c Release --nologo
+          dotnet test tests/Hardware/UniverseWidgets.Tests.Hardware.csproj -c Release --nologo
+          dotnet test tests/WidgetEngine/UniverseWidgets.Tests.WidgetEngine.csproj -c Release --nologo

@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-hygiene:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Anti-Slop hygiene and secret scan
+        shell: pwsh
+        run: ./scripts/validation/verify-antislop-hygiene.ps1
+      - name: Restore and build solution
+        run: dotnet build UniverseCode.sln -c Release --nologo

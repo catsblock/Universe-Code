@@ -1,0 +1,47 @@
+name: Build Installers
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x86
+            runner: windows-latest
+          - rid: win-x64
+            runner: windows-latest
+          - rid: win-arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build Setup and Portable packages (${{ matrix.rid }})
+        shell: pwsh
+        run: ./scripts/release/build-packages.ps1 -Runtime ${{ matrix.rid }} -OutputDir artifacts
+      - name: Smoke test silent install and uninstall (${{ matrix.rid }})
+        if: matrix.rid != 'win-arm64' || runner.arch == 'ARM64'
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP "uw-smoke-${{ matrix.rid }}"
+          $setup = (Resolve-Path "artifacts/UniverseWidgets-Setup-${{ matrix.rid }}.exe").Path
+          $p = Start-Process -FilePath $setup -ArgumentList "--silent","--dir","`"$testDir`"","--no-shortcuts","--no-registry","--no-startup" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Silent install failed with code $($p.ExitCode)" }
+          if (-not (Test-Path "$testDir/UniverseWidgets.exe")) { throw "Missing UniverseWidgets.exe" }
+          $u = Start-Process -FilePath "$testDir/UniverseWidgets-Uninstall.exe" -ArgumentList "--silent","--dir","`"$testDir`"","--no-shortcuts","--no-registry" -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "Silent uninstall failed with code $($u.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.rid }}
+          path: |
+            artifacts/UniverseWidgets-Setup-${{ matrix.rid }}.exe
+            artifacts/UniverseWidgets-Setup-${{ matrix.rid }}.exe.sha256

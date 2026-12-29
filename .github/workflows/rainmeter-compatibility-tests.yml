@@ -1,0 +1,21 @@
+name: Rainmeter Compatibility Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rainmeter-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run Rainmeter compatibility tests
+        run: dotnet test tests/RainmeterCompatibility/UniverseWidgets.Tests.RainmeterCompatibility.csproj -c Release --nologo
