@@ -59,6 +59,85 @@
         <Setter Property="FontWeight" Value="SemiBold" />
       </Style>
 
+      <Style x:Key="TitleBarFocusRingStyle" TargetType="Control">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate>
+              <Rectangle Margin="2" StrokeThickness="1.5" Stroke="{DynamicResource AccentPrimary}" RadiusX="2" RadiusY="2" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="TitleBarCaptionButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Arrow" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource TitleBarFocusRingStyle}" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="CaptionRoot"
+                      Background="{TemplateBinding Background}"
+                      SnapsToDevicePixels="True">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="CaptionRoot" Property="Background" Value="{DynamicResource SurfaceHover}" />
+                  <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="CaptionRoot" Property="Background" Value="{DynamicResource SurfacePressed}" />
+                  <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="TitleBarCloseButtonStyle" TargetType="Button" BasedOn="{StaticResource TitleBarCaptionButtonStyle}">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="CloseRoot"
+                      Background="{TemplateBinding Background}"
+                      SnapsToDevicePixels="True">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="CloseRoot" Property="Background" Value="{DynamicResource CloseHoverBackground}" />
+                  <Setter Property="Foreground" Value="{DynamicResource CloseHoverForeground}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="CloseRoot" Property="Background" Value="{DynamicResource ClosePressedBackground}" />
+                  <Setter Property="Foreground" Value="{DynamicResource CloseHoverForeground}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
       <Style TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource SurfaceControl}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />

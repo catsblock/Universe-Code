@@ -116,6 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _expressionInput = "(12 + 8) * 3";
     [ObservableProperty] private string _expressionResult = string.Empty;
 
+    public int CurrentSectionIndex => (int)CurrentSection;
     public int SelectedSettingsCategoryIndex => (int)SelectedSettingsCategory;
 
     public IReadOnlyList<WidgetCatalogEntry> WidgetCatalogItems => WidgetCatalog.All;
@@ -221,6 +222,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
         SyncActiveWidgetsCollection();
     }
+
+    partial void OnCurrentSectionChanged(AppSection value) =>
+        OnPropertyChanged(nameof(CurrentSectionIndex));
 
     partial void OnSelectedSettingsCategoryChanged(SettingsCategory value) =>
         OnPropertyChanged(nameof(SelectedSettingsCategoryIndex));

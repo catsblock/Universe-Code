@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using Microsoft.Win32;
 using UniverseWidgets.App.ViewModels;
 using UniverseWidgets.Core.Models;
@@ -10,6 +12,13 @@ namespace UniverseWidgets.App.Views;
 
 public partial class MainWindow : Window
 {
+    private const int DwmUseImmersiveDarkMode = 20;
+    private const int DwmWindowCornerPreference = 33;
+    private const int DwmCornerRound = 2;
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
+
     private readonly MainViewModel _vm;
     private readonly Func<bool> _isExplicitExit;
 
@@ -22,7 +31,75 @@ public partial class MainWindow : Window
 
         _vm.Localization.LanguageChanged += (_, _) =>
             FlowDirection = _vm.Localization.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        _vm.ThemeChangeRequested += (_, mode) => ApplyDwmWindowAttributes(mode);
+        UpdateMaximizedFrame();
     }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyDwmWindowAttributes(_vm.AppearanceSettings.ThemeMode);
+    }
+
+    private void ApplyDwmWindowAttributes(ThemeMode mode)
+    {
+        try
+        {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+
+            int useDark = ResolveIsDarkTheme(mode) ? 1 : 0;
+            DwmSetWindowAttribute(hwnd, DwmUseImmersiveDarkMode, ref useDark, sizeof(int));
+
+            int cornerPref = DwmCornerRound;
+            DwmSetWindowAttribute(hwnd, DwmWindowCornerPreference, ref cornerPref, sizeof(int));
+        }
+        catch
+        {
+            // Older Windows 10 builds may not expose DWM corner or dark-mode attributes.
+        }
+    }
+
+    private static bool ResolveIsDarkTheme(ThemeMode mode)
+    {
+        if (mode == ThemeMode.Dark) return true;
+        if (mode == ThemeMode.Light) return false;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            int light = key?.GetValue("AppsUseLightTheme") is int v ? v : 0;
+            return light != 1;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e) => UpdateMaximizedFrame();
+
+    private void UpdateMaximizedFrame()
+    {
+        if (WindowRootBorder is null) return;
+        if (WindowState == WindowState.Maximized)
+        {
+            WindowRootBorder.Padding = new Thickness(7);
+            WindowRootBorder.BorderThickness = new Thickness(0);
+        }
+        else
+        {
+            WindowRootBorder.Padding = new Thickness(0);
+            WindowRootBorder.BorderThickness = new Thickness(1);
+        }
+    }
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState.Minimized;
+
+    private void OnMaximizeRestoreClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 
     protected override void OnClosing(CancelEventArgs e)
     {

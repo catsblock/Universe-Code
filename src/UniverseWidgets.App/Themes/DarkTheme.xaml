@@ -4,6 +4,10 @@
   <SolidColorBrush x:Key="SurfacePane" Color="#121417" />
   <SolidColorBrush x:Key="SurfaceControl" Color="#1A1D22" />
   <SolidColorBrush x:Key="SurfaceHover" Color="#22262E" />
+  <SolidColorBrush x:Key="SurfacePressed" Color="#2A2F37" />
+  <SolidColorBrush x:Key="CloseHoverBackground" Color="#C42B1C" />
+  <SolidColorBrush x:Key="ClosePressedBackground" Color="#A62215" />
+  <SolidColorBrush x:Key="CloseHoverForeground" Color="#FFFFFF" />
   <SolidColorBrush x:Key="BorderHairline" Color="#2A2F37" />
   <SolidColorBrush x:Key="BorderInteractive" Color="#5E6775" />
   <SolidColorBrush x:Key="TextPrimary" Color="#EDEFF2" />
