@@ -1,0 +1,647 @@
+<Window x:Class="UniverseWidgets.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:UniverseWidgets.App.Resources"
+        xmlns:nav="clr-namespace:UniverseWidgets.App.Navigation"
+        Title="{loc:Str App.Title}"
+        Width="1180" Height="740"
+        MinWidth="860" MinHeight="560"
+        Background="{DynamicResource SurfaceCanvas}"
+        WindowStartupLocation="CenterScreen">
+  <Window.InputBindings>
+    <KeyBinding Key="D1" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Overview}" />
+    <KeyBinding Key="D2" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Widgets}" />
+    <KeyBinding Key="D3" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.SkinLibrary}" />
+    <KeyBinding Key="D4" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Layouts}" />
+    <KeyBinding Key="D5" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Monitoring}" />
+    <KeyBinding Key="D6" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Settings}" />
+    <KeyBinding Key="D7" Modifiers="Ctrl" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Diagnostics}" />
+  </Window.InputBindings>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="212" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="38" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Grid.ColumnSpan="2" Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,0,1" Padding="14,0">
+      <DockPanel LastChildFill="True">
+        <TextBlock Text="{loc:Str App.Title}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,20,0" />
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+          <TextBlock Text="{Binding AppSettings.ActiveLayoutName}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,14,0" />
+          <TextBlock Text="{Binding ProcessMemoryText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Typography.NumeralAlignment="Tabular" Margin="0,0,14,0" />
+          <TextBlock Text="{Binding StatusBannerText}" FontSize="12" Foreground="{DynamicResource AccentPrimary}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,1,0" Padding="10,14">
+      <StackPanel>
+        <Button Content="{loc:Str Nav.Overview}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Overview}" HorizontalContentAlignment="Left" Margin="0,0,0,4" />
+        <Button Content="{loc:Str Nav.Widgets}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Widgets}" HorizontalContentAlignment="Left" Margin="0,0,0,4" />
+        <Button Content="{loc:Str Nav.SkinLibrary}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.SkinLibrary}" HorizontalContentAlignment="Left" Margin="0,0,0,4" />
+        <Button Content="{loc:Str Nav.Layouts}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Layouts}" HorizontalContentAlignment="Left" Margin="0,0,0,4" />
+        <Button Content="{loc:Str Nav.Monitoring}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Monitoring}" HorizontalContentAlignment="Left" Margin="0,0,0,4" />
+        <Button Content="{loc:Str Nav.Settings}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Settings}" HorizontalContentAlignment="Left" Margin="0,0,0,4" />
+        <Button Content="{loc:Str Nav.Diagnostics}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static nav:AppSection.Diagnostics}" HorizontalContentAlignment="Left" />
+      </StackPanel>
+    </Border>
+
+    <TabControl Grid.Row="1" Grid.Column="1" Background="Transparent" BorderThickness="0" SelectedIndex="{Binding CurrentSection}">
+      <TabControl.ItemContainerStyle>
+        <Style TargetType="TabItem">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+      </TabControl.ItemContainerStyle>
+
+      <TabItem>
+        <ScrollViewer Padding="24">
+          <StackPanel>
+            <TextBlock Text="{loc:Str Overview.Title}" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="{loc:Str Overview.Subtitle}" FontSize="13" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,18" />
+
+            <Grid Margin="0,0,0,18">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1*" />
+              </Grid.ColumnDefinitions>
+              <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,12,0">
+                <StackPanel>
+                  <TextBlock Text="{loc:Str Overview.HardwareSummary}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{Binding CpuSummary}" FontSize="13" Typography.NumeralAlignment="Tabular" Margin="0,0,0,6" />
+                  <TextBlock Text="{Binding MemorySummary}" FontSize="13" Typography.NumeralAlignment="Tabular" Margin="0,0,0,6" />
+                  <TextBlock Text="{Binding DiskSummary}" FontSize="13" Typography.NumeralAlignment="Tabular" Margin="0,0,0,6" />
+                  <TextBlock Text="{Binding NetworkSummary}" FontSize="13" Typography.NumeralAlignment="Tabular" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14">
+                <StackPanel>
+                  <TextBlock Text="{loc:Str Overview.CurrentLayout}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+                  <TextBlock Text="{Binding AppSettings.ActiveLayoutName}" FontSize="16" Foreground="{DynamicResource AccentPrimary}" Margin="0,0,0,10" />
+                  <TextBlock Text="{Binding ActiveWidgets.Count}" FontSize="13" Typography.NumeralAlignment="Tabular" />
+                  <Button Content="{loc:Str Skins.Refresh}" Command="{Binding RefreshAllCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,12,0,0" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <TextBlock Text="{loc:Str Overview.ActiveWidgets}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <DataGrid ItemsSource="{Binding ActiveWidgets}" AutoGenerateColumns="False" IsReadOnly="True"
+                      Background="{DynamicResource SurfacePane}" Foreground="{DynamicResource TextPrimary}"
+                      BorderBrush="{DynamicResource BorderHairline}" RowBackground="{DynamicResource SurfacePane}"
+                      AlternatingRowBackground="{DynamicResource SurfaceControl}" HeadersVisibility="Column" Margin="0,0,0,16">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="{loc:Str Nav.Widgets}" Binding="{Binding Kind}" Width="140" />
+                <DataGridTextColumn Header="{loc:Str Col.X}" Binding="{Binding X}" Width="70" />
+                <DataGridTextColumn Header="{loc:Str Col.Y}" Binding="{Binding Y}" Width="70" />
+                <DataGridTextColumn Header="{loc:Str Widgets.Width}" Binding="{Binding Width}" Width="80" />
+                <DataGridTextColumn Header="{loc:Str Widgets.Height}" Binding="{Binding Height}" Width="80" />
+                <DataGridCheckBoxColumn Header="{loc:Str Widgets.LockPosition}" Binding="{Binding IsLocked}" Width="90" />
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Text="{loc:Str Overview.LoadedSkinsTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <DataGrid ItemsSource="{Binding LoadedSkins}" AutoGenerateColumns="False" IsReadOnly="True"
+                      Background="{DynamicResource SurfacePane}" Foreground="{DynamicResource TextPrimary}"
+                      BorderBrush="{DynamicResource BorderHairline}" RowBackground="{DynamicResource SurfacePane}"
+                      AlternatingRowBackground="{DynamicResource SurfaceControl}" HeadersVisibility="Column">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="{loc:Str Col.Config}" Binding="{Binding ConfigRelativePath}" Width="*" />
+                <DataGridTextColumn Header="{loc:Str Col.Zoom}" Binding="{Binding Zoom}" Width="80" />
+                <DataGridTextColumn Header="{loc:Str Col.X}" Binding="{Binding X}" Width="70" />
+                <DataGridTextColumn Header="{loc:Str Col.Y}" Binding="{Binding Y}" Width="70" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem>
+        <Grid Margin="20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,10,0">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{loc:Str Widgets.Catalog}" FontWeight="SemiBold" Margin="0,0,0,8" />
+              <ListBox ItemsSource="{Binding WidgetCatalogItems}" Background="Transparent" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel Margin="0,2">
+                      <Button DockPanel.Dock="Right" Content="{loc:Str Widgets.Add}" Padding="8,2" Margin="6,0,0,0"
+                              Command="{Binding DataContext.AddWidgetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                              CommandParameter="{Binding Kind}" />
+                      <TextBlock Text="{Binding Kind}" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+
+          <Border Grid.Column="1" Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,10,0">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{loc:Str Widgets.Active}" FontWeight="SemiBold" Margin="0,0,0,8" />
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="{loc:Str Widgets.ToggleVisible}" Command="{Binding ToggleSelectedWidgetVisibilityCommand}" Margin="0,0,6,0" />
+                <Button Content="{loc:Str Widgets.Remove}" Command="{Binding RemoveSelectedWidgetCommand}" />
+              </StackPanel>
+              <ListBox ItemsSource="{Binding ActiveWidgets}" SelectedItem="{Binding SelectedWidgetConfig}" DisplayMemberPath="Kind" Background="Transparent" BorderThickness="0" />
+            </DockPanel>
+          </Border>
+
+          <ScrollViewer Grid.Column="2">
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="16">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Widgets.Inspector}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="{loc:Str Widgets.PositionX}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                <TextBox Text="{Binding EditX}" Margin="0,2,0,8" />
+                <TextBlock Text="{loc:Str Widgets.PositionY}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                <TextBox Text="{Binding EditY}" Margin="0,2,0,8" />
+                <TextBlock Text="{loc:Str Widgets.Width}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                <TextBox Text="{Binding EditWidth}" Margin="0,2,0,8" />
+                <TextBlock Text="{loc:Str Widgets.Height}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                <TextBox Text="{Binding EditHeight}" Margin="0,2,0,8" />
+                <TextBlock Text="{loc:Str Widgets.Opacity}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                <Slider Minimum="0.1" Maximum="1.0" Value="{Binding EditOpacity}" Margin="0,2,0,8" />
+                <CheckBox Content="{loc:Str Widgets.LockPosition}" IsChecked="{Binding EditLocked}" />
+                <CheckBox Content="{loc:Str Widgets.AlwaysOnTop}" IsChecked="{Binding EditAlwaysOnTop}" />
+                <CheckBox Content="{loc:Str Widgets.ClickThrough}" IsChecked="{Binding EditClickThrough}" />
+                <TextBlock Text="{loc:Str Widgets.BackgroundColor}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
+                <TextBox Text="{Binding EditBgHex}" Margin="0,2,0,8" />
+                <TextBlock Text="{loc:Str Widgets.ForegroundColor}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                <TextBox Text="{Binding EditFgHex}" Margin="0,2,0,8" />
+                <Button Content="{loc:Str Widgets.Apply}" Command="{Binding ApplyWidgetInspectorCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <TabItem>
+        <TabControl SelectedIndex="{Binding SelectedSkinTab}" Margin="16" Background="Transparent" BorderThickness="0">
+          <TabItem Header="{loc:Str Skins.TabExplorer}">
+            <Grid Margin="0,12,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <DockPanel Margin="0,0,12,0">
+                <TextBox DockPanel.Dock="Top" Text="{Binding SkinSearchFilter, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                  <Button Content="{loc:Str Skins.Load}" Command="{Binding LoadSelectedSkinCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,6" />
+                  <Button Content="{loc:Str Skins.Unload}" Command="{Binding UnloadSelectedSkinCommand}" Margin="0,0,6,6" />
+                  <Button Content="{loc:Str Skins.Refresh}" Command="{Binding RefreshSkinTreeCommand}" Margin="0,0,6,6" />
+                  <Button Content="{loc:Str Skins.OpenInExplorer}" Command="{Binding OpenSelectedSkinInExplorerCommand}" Margin="0,0,6,6" />
+                  <Button Content="{loc:Str Skins.OpenFile}" Command="{Binding OpenSelectedSkinSourceFileCommand}" Margin="0,0,6,6" />
+                  <Button Content="{loc:Str Skins.NewSkin}" Command="{Binding CreateNewSkinCommand}" Margin="0,0,6,6" />
+                </WrapPanel>
+                <TreeView ItemsSource="{Binding SkinTreeNodes}" SelectedItemChanged="OnSkinTreeSelected"
+                          Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1">
+                  <TreeView.ItemTemplate>
+                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                      <StackPanel Orientation="Horizontal" Margin="2">
+                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </HierarchicalDataTemplate>
+                  </TreeView.ItemTemplate>
+                </TreeView>
+              </DockPanel>
+              <DockPanel Grid.Column="1">
+                <TextBlock DockPanel.Dock="Top" Text="{loc:Str Skins.Preview}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBox DockPanel.Dock="Bottom" Text="{Binding SkinDependenciesText}" IsReadOnly="True" Height="110" Margin="0,8,0,0" FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                <TextBox Text="{Binding SkinPreviewText}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+              </DockPanel>
+            </Grid>
+          </TabItem>
+
+          <TabItem Header="{loc:Str Skins.TabImport}">
+            <StackPanel Margin="0,14,0,0" MaxWidth="720" HorizontalAlignment="Left">
+              <TextBlock Text="{loc:Str Skins.ImportDropHint}" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
+              <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Content="{loc:Str Skins.ChoosePackage}" Click="OnBrowseImportPackageClick" Margin="8,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="{loc:Str Skins.ChooseFolder}" Click="OnBrowseImportFolderClick" Margin="8,0,0,0" />
+                <TextBox Text="{Binding ImportPackagePath}" />
+              </DockPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Button Content="{loc:Str Skins.InspectPackage}" Command="{Binding InspectImportPackageCommand}" Margin="0,0,8,0" />
+                <Button Content="{loc:Str Skins.InstallPackage}" Command="{Binding InstallImportPackageCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+              </StackPanel>
+              <TextBlock Text="{Binding ImportStatusMessage}" Foreground="{DynamicResource AccentPrimary}" TextWrapping="Wrap" />
+            </StackPanel>
+          </TabItem>
+
+          <TabItem Header="{loc:Str Skins.TabPackager}">
+            <StackPanel Margin="0,14,0,0" MaxWidth="680" HorizontalAlignment="Left">
+              <TextBlock Text="{loc:Str Skins.PackageName}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+              <TextBox Text="{Binding PackName}" Margin="0,2,0,8" />
+              <TextBlock Text="{loc:Str Skins.PackageAuthor}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+              <TextBox Text="{Binding PackAuthor}" Margin="0,2,0,8" />
+              <TextBlock Text="{loc:Str Skins.PackageVersion}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+              <TextBox Text="{Binding PackVersion}" Margin="0,2,0,8" />
+              <TextBlock Text="{loc:Str Skins.PackageSource}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+              <DockPanel Margin="0,2,0,8">
+                <Button DockPanel.Dock="Right" Content="{loc:Str Skins.Browse}" Click="OnBrowsePackSourceClick" Margin="6,0,0,0" />
+                <TextBox Text="{Binding PackSourceFolder}" />
+              </DockPanel>
+              <TextBlock Text="{loc:Str Skins.PackageOutput}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+              <DockPanel Margin="0,2,0,8">
+                <Button DockPanel.Dock="Right" Content="{loc:Str Skins.Browse}" Click="OnBrowsePackOutputClick" Margin="6,0,0,0" />
+                <TextBox Text="{Binding PackOutputPath}" />
+              </DockPanel>
+              <CheckBox Content="{loc:Str Skins.PackageMerge}" IsChecked="{Binding PackMergeSkins}" />
+              <Button Content="{loc:Str Skins.CreateRmskin}" Command="{Binding CreateRmskinPackageCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,10,0,8" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding PackStatusMessage}" Foreground="{DynamicResource AccentPrimary}" TextWrapping="Wrap" />
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+
+      <TabItem>
+        <Grid Margin="20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,12,0">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{loc:Str Layouts.Title}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+              <ListBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}" DisplayMemberPath="Name" Background="Transparent" BorderThickness="0" />
+            </DockPanel>
+          </Border>
+          <StackPanel Grid.Column="1" MaxWidth="560" HorizontalAlignment="Left">
+            <TextBlock Text="{loc:Str Layouts.Name}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+            <TextBox Text="{Binding NewLayoutName}" Margin="0,2,0,8" />
+            <TextBlock Text="{loc:Str Layouts.Description}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+            <TextBox Text="{Binding NewLayoutDescription}" Margin="0,2,0,8" />
+            <CheckBox Content="{loc:Str Layouts.RestoreWallpaper}" IsChecked="{Binding NewLayoutRestoreWallpaper}" />
+            <WrapPanel Margin="0,10,0,0">
+              <Button Content="{loc:Str Layouts.SaveCurrent}" Command="{Binding SaveCurrentLayoutCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8" />
+              <Button Content="{loc:Str Layouts.Restore}" Command="{Binding RestoreSelectedLayoutCommand}" Margin="0,0,8,8" />
+              <Button Content="{loc:Str Layouts.Duplicate}" Command="{Binding DuplicateSelectedLayoutCommand}" Margin="0,0,8,8" />
+              <Button Content="{loc:Str Layouts.Backup}" Command="{Binding BackupSelectedLayoutCommand}" Margin="0,0,8,8" />
+              <Button Content="{loc:Str Layouts.Delete}" Command="{Binding DeleteSelectedLayoutCommand}" Margin="0,0,8,8" />
+            </WrapPanel>
+            <DockPanel Margin="0,10,0,0">
+              <Button DockPanel.Dock="Right" Content="{loc:Str Layouts.Rename}" Command="{Binding RenameSelectedLayoutCommand}" Margin="8,0,0,0" />
+              <TextBox Text="{Binding RenameLayoutTarget}" />
+            </DockPanel>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <TabItem>
+        <ScrollViewer Padding="24">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,16">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{loc:Str Monitoring.Pause}" Command="{Binding PauseMonitoringCommand}" Margin="0,0,6,0" />
+                <Button Content="{loc:Str Monitoring.Resume}" Command="{Binding ResumeMonitoringCommand}" Margin="0,0,6,0" />
+                <Button Content="{loc:Str Monitoring.PollNow}" Command="{Binding PollNowCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+              </StackPanel>
+              <TextBlock Text="{loc:Str Monitoring.Title}" FontSize="20" FontWeight="SemiBold" />
+            </DockPanel>
+
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Cpu}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding CpuSummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Memory}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding MemorySummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Disk}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding DiskSummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Gpu}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding GpuSummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Network}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding NetworkSummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Battery}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding BatterySummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="14">
+              <StackPanel>
+                <TextBlock Text="{loc:Str Monitoring.Uptime}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding UptimeSummary}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem>
+        <Grid Margin="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <ListBox ItemsSource="{Binding SettingsCategories}" SelectedItem="{Binding SelectedSettingsCategory}"
+                   Background="{DynamicResource SurfacePane}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" Margin="0,0,14,0" />
+          <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+              <Button Content="{loc:Str Settings.Save}" Command="{Binding SaveAllSettingsCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+              <Button Content="{loc:Str Settings.ResetCategory}" Command="{Binding ResetSettingsCategoryCommand}" Margin="0,0,8,0" />
+              <Button Content="{loc:Str Settings.Export}" Click="OnExportBackupClick" Margin="0,0,8,0" />
+              <Button Content="{loc:Str Settings.Import}" Click="OnImportBackupClick" />
+            </StackPanel>
+            <TabControl SelectedIndex="{Binding SelectedSettingsCategoryIndex, Mode=OneWay}" Background="Transparent" BorderThickness="0">
+              <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </Style>
+              </TabControl.ItemContainerStyle>
+
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.General}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.CloseToTray}" IsChecked="{Binding AppSettings.CloseMainWindowToTray, Mode=OneWay}" Click="OnToggleCloseToTray" />
+                  <CheckBox Content="{loc:Str Settings.GameMode}" IsChecked="{Binding AppSettings.EnableGameMode, Mode=OneWay}" Click="OnToggleGameMode" />
+                  <CheckBox Content="{loc:Str Settings.AutoRefreshSkins}" IsChecked="{Binding AppSettings.AutoRefreshSkinsOnFileChange, Mode=OneWay}" Click="OnToggleAutoRefresh" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Appearance}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.Theme}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <ComboBox ItemsSource="{Binding ThemeModes}" SelectedItem="{Binding AppearanceSettings.ThemeMode, Mode=OneWay}" SelectionChanged="OnThemeSelectionChanged" Width="220" HorizontalAlignment="Left" Margin="0,2,0,10" />
+                  <TextBlock Text="{loc:Str Settings.AccentColor}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding AppearanceSettings.AccentHex, Mode=OneWay}" LostFocus="OnAccentHexLostFocus" Width="180" HorizontalAlignment="Left" Margin="0,2,0,10" />
+                  <CheckBox Content="{loc:Str Settings.ReducedMotion}" IsChecked="{Binding AppearanceSettings.ReducedMotion, Mode=OneWay}" Click="OnToggleReducedMotion" />
+                  <CheckBox Content="{loc:Str Settings.NativeShellIcons}" IsChecked="{Binding AppearanceSettings.UseNativeShellIcons, Mode=OneWay}" Click="OnToggleShellIcons" />
+                  <CheckBox Content="{loc:Str Settings.CompactDensity}" IsChecked="{Binding AppearanceSettings.CompactDensity, Mode=OneWay}" Click="OnToggleCompactDensity" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Widgets}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.SnapToEdges}" IsChecked="{Binding WidgetsSettings.SnapToEdges, Mode=OneWay}" Click="OnToggleSnapToEdges" />
+                  <CheckBox Content="{loc:Str Settings.DefaultLock}" IsChecked="{Binding WidgetsSettings.DefaultLockPosition, Mode=OneWay}" Click="OnToggleDefaultLock" />
+                  <CheckBox Content="{loc:Str Settings.DefaultTopMost}" IsChecked="{Binding WidgetsSettings.DefaultAlwaysOnTop, Mode=OneWay}" Click="OnToggleDefaultTopMost" />
+                  <CheckBox Content="{loc:Str Settings.DefaultClickThrough}" IsChecked="{Binding WidgetsSettings.DefaultClickThrough, Mode=OneWay}" Click="OnToggleDefaultClickThrough" />
+                  <TextBlock Text="{loc:Str Settings.DefaultOpacity}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,2" />
+                  <Slider Minimum="0.1" Maximum="1.0" Value="{Binding WidgetsSettings.DefaultOpacity, Mode=OneWay}" ValueChanged="OnDefaultOpacityChanged" Width="260" HorizontalAlignment="Left" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.ClockAndDate}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.Clock24h}" IsChecked="{Binding WidgetsSettings.ClockUse24Hour, Mode=OneWay}" Click="OnToggleClock24h" />
+                  <CheckBox Content="{loc:Str Settings.ClockSeconds}" IsChecked="{Binding WidgetsSettings.ClockShowSeconds, Mode=OneWay}" Click="OnToggleClockSeconds" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Calendar}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.CalendarFirstDay}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding WidgetsSettings.CalendarFirstDayOfWeek, Mode=OneWay}" LostFocus="OnCalendarFirstDayLostFocus" Width="220" HorizontalAlignment="Left" Margin="0,2,0,0" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Weather}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.WeatherCity}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding WidgetsSettings.WeatherCity, Mode=OneWay}" LostFocus="OnWeatherCityLostFocus" Width="260" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <TextBlock Text="{loc:Str Settings.WeatherUnits}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <ComboBox ItemsSource="{Binding WeatherUnitOptions}" SelectedItem="{Binding WidgetsSettings.WeatherUnits, Mode=OneWay}" SelectionChanged="OnWeatherUnitsChanged" Width="220" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <TextBlock Text="{loc:Str Settings.WeatherRefresh}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding WidgetsSettings.WeatherRefreshMinutes, Mode=OneWay}" LostFocus="OnWeatherRefreshLostFocus" Width="120" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <CheckBox Content="{loc:Str Settings.AllowWeatherNetwork}" IsChecked="{Binding AppSettings.AllowWeatherNetwork, Mode=OneWay}" Click="OnToggleWeatherNet" />
+                  <CheckBox Content="{loc:Str Settings.WeatherAutoLocation}" IsChecked="{Binding WidgetsSettings.WeatherAutoLocation, Mode=OneWay}" Click="OnToggleWeatherAuto" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Cpu}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.EnableCpuTemp}" IsChecked="{Binding MonitoringSettings.EnableCpuTemperature, Mode=OneWay}" Click="OnToggleCpuTemp" />
+                  <TextBlock Text="{Binding CpuSummary}" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Memory}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{Binding MemorySummary}" Foreground="{DynamicResource TextSecondary}" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Disk}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.DiskDrive}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding WidgetsSettings.DiskSelectedDrive, Mode=OneWay}" LostFocus="OnDiskDriveLostFocus" Width="120" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <CheckBox Content="{loc:Str Settings.EnableDiskActivity}" IsChecked="{Binding MonitoringSettings.EnableDiskActivity, Mode=OneWay}" Click="OnToggleDiskActivity" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Gpu}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.EnableGpuTelemetry}" IsChecked="{Binding MonitoringSettings.EnableGpuTelemetry, Mode=OneWay}" Click="OnToggleGpuTelemetry" />
+                  <TextBlock Text="{Binding GpuSummary}" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Network}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.EnableWifiTelemetry}" IsChecked="{Binding MonitoringSettings.EnableWifiTelemetry, Mode=OneWay}" Click="OnToggleWifiTelemetry" />
+                  <TextBlock Text="{Binding NetworkSummary}" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Performance}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.ActiveInterval}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding MonitoringSettings.ActiveIntervalMs, Mode=OneWay}" LostFocus="OnActiveIntervalLostFocus" Width="140" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <TextBlock Text="{loc:Str Settings.IdleInterval}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding MonitoringSettings.IdleIntervalMs, Mode=OneWay}" LostFocus="OnIdleIntervalLostFocus" Width="140" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <CheckBox Content="{loc:Str Settings.ThrottleHidden}" IsChecked="{Binding MonitoringSettings.ThrottleWhenHidden, Mode=OneWay}" Click="OnToggleThrottleHidden" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.SkinEngine}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.SkinZoom}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <Slider Minimum="0.25" Maximum="4.0" Value="{Binding CompatibilitySettings.DefaultSkinZoom, Mode=OneWay}" ValueChanged="OnSkinZoomChanged" Width="260" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <CheckBox Content="{loc:Str Settings.SuppressHidden}" IsChecked="{Binding CompatibilitySettings.SuppressHiddenSkinUpdates, Mode=OneWay}" Click="OnToggleSuppressHidden" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.SkinManager}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.BackupOnOverwrite}" IsChecked="{Binding CompatibilitySettings.BackupSkinsBeforeOverwrite, Mode=OneWay}" Click="OnToggleBackupOverwrite" />
+                  <TextBlock Text="{loc:Str Settings.MaxArchiveEntries}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,2" />
+                  <TextBox Text="{Binding CompatibilitySettings.MaxArchiveEntries, Mode=OneWay}" LostFocus="OnMaxEntriesLostFocus" Width="160" HorizontalAlignment="Left" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.RainmeterCompatibility}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.RainmeterMode}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <ComboBox ItemsSource="{Binding RuntimeModes}" SelectedItem="{Binding CompatibilitySettings.RainmeterRuntimeMode, Mode=OneWay}" SelectionChanged="OnRuntimeModeChanged" Width="220" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <TextBlock Text="{loc:Str Settings.UpstreamPath}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <TextBox Text="{Binding CompatibilitySettings.UpstreamRainmeterExecutablePath, Mode=OneWay}" LostFocus="OnUpstreamPathLostFocus" Width="380" HorizontalAlignment="Left" Margin="0,2,0,0" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Plugins}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.RequireScriptApproval}" IsChecked="{Binding CompatibilitySettings.RequireScriptApproval, Mode=OneWay}" Click="OnToggleScriptApproval" />
+                  <CheckBox Content="{loc:Str Settings.RequirePluginApproval}" IsChecked="{Binding CompatibilitySettings.RequirePluginApproval, Mode=OneWay}" Click="OnTogglePluginApproval" />
+                  <CheckBox Content="{loc:Str Settings.RequireRunCommandApproval}" IsChecked="{Binding CompatibilitySettings.RequireRunCommandApproval, Mode=OneWay}" Click="OnToggleRunCmdApproval" />
+                  <CheckBox Content="{loc:Str Settings.AllowThirdPartyPlugins}" IsChecked="{Binding CompatibilitySettings.AllowThirdPartyPlugins, Mode=OneWay}" Click="OnToggleAllowPlugins" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Localization}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str Settings.Language}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                  <ComboBox ItemsSource="{Binding AvailableLanguages}" DisplayMemberPath="NativeName" SelectedValuePath="Culture" SelectedValue="{Binding LocalizationSettings.Culture, Mode=OneWay}" SelectionChanged="OnLanguageSelectionChanged" Width="260" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                  <CheckBox Content="{loc:Str Settings.UseSystemCultureFormat}" IsChecked="{Binding LocalizationSettings.UseSystemCultureForFormatting, Mode=OneWay}" Click="OnToggleSystemCulture" />
+                  <CheckBox Content="{loc:Str Settings.EnableExtraPacks}" IsChecked="{Binding LocalizationSettings.EnableAdditionalLanguagePacks, Mode=OneWay}" Click="OnToggleExtraPacks" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Startup}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.StartWithWindows}" IsChecked="{Binding AppSettings.StartWithWindows, Mode=OneWay}" Click="OnToggleStartWithWindows" />
+                  <CheckBox Content="{loc:Str Settings.StartMinimized}" IsChecked="{Binding AppSettings.StartMinimizedToTray, Mode=OneWay}" Click="OnToggleStartMinimized" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Privacy}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.AllowWeatherNetwork}" IsChecked="{Binding AppSettings.AllowWeatherNetwork, Mode=OneWay}" Click="OnToggleWeatherNet" />
+                  <CheckBox Content="{loc:Str Settings.AllowWebParser}" IsChecked="{Binding AppSettings.AllowWebParserNetwork, Mode=OneWay}" Click="OnToggleWebParserNet" />
+                  <CheckBox Content="{loc:Str Settings.TelemetryOptIn}" IsChecked="{Binding AppSettings.TelemetryOptIn, Mode=OneWay}" Click="OnToggleTelemetry" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Updates}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.CheckUpdates}" IsChecked="{Binding AppSettings.EnableAutomaticUpdatesCheck, Mode=OneWay}" Click="OnToggleUpdatesCheck" />
+                  <TextBlock Text="{loc:Str Settings.UpdateChannel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,2" />
+                  <ComboBox ItemsSource="{Binding UpdateChannels}" SelectedItem="{Binding AppSettings.UpdateChannel, Mode=OneWay}" SelectionChanged="OnUpdateChannelChanged" Width="180" HorizontalAlignment="Left" />
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.Diagnostics}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <CheckBox Content="{loc:Str Settings.LogDebugSkins}" IsChecked="{Binding CompatibilitySettings.LogDebugSkinMessages, Mode=OneWay}" Click="OnToggleDebugSkins" />
+                  <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="{loc:Str Settings.OpenLogsFolder}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,8,0" />
+                    <Button Content="{loc:Str Settings.OpenAppDataFolder}" Command="{Binding OpenSettingsFolderCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </TabItem>
+              <TabItem>
+                <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+                  <TextBlock Text="{loc:Str Settings.Cat.About}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <TextBlock Text="{loc:Str App.Title}" FontSize="15" FontWeight="SemiBold" />
+                  <TextBlock Text="{loc:Str Settings.AboutVersion}" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,8" />
+                  <TextBlock Text="{Binding EnvironmentInfo.ProcessArchitecture}" Foreground="{DynamicResource TextMuted}" />
+                  <TextBlock Text="{Binding EnvironmentInfo.OsDescription}" Foreground="{DynamicResource TextMuted}" />
+                  <TextBlock Text="{Binding EnvironmentInfo.DotNetVersion}" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+              </TabItem>
+            </TabControl>
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <TabItem>
+        <TabControl SelectedIndex="{Binding SelectedDiagnosticsTab}" Margin="16" Background="Transparent" BorderThickness="0">
+          <TabItem Header="{loc:Str Diagnostics.TabLogs}">
+            <DockPanel Margin="0,10,0,0">
+              <Button DockPanel.Dock="Top" Content="{loc:Str Diagnostics.ExportLogs}" Click="OnExportLogsClick" HorizontalAlignment="Left" Margin="0,0,0,8" />
+              <DataGrid ItemsSource="{Binding LogEntries}" AutoGenerateColumns="False" IsReadOnly="True"
+                        Background="{DynamicResource SurfacePane}" Foreground="{DynamicResource TextPrimary}"
+                        BorderBrush="{DynamicResource BorderHairline}" RowBackground="{DynamicResource SurfacePane}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{loc:Str Col.Utc}" Binding="{Binding TimestampUtc}" Width="180" />
+                  <DataGridTextColumn Header="{loc:Str Col.Level}" Binding="{Binding Level}" Width="80" />
+                  <DataGridTextColumn Header="{loc:Str Col.Category}" Binding="{Binding Category}" Width="120" />
+                  <DataGridTextColumn Header="{loc:Str Col.Message}" Binding="{Binding Message}" Width="*" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </TabItem>
+
+          <TabItem Header="{loc:Str Diagnostics.TabPermissions}">
+            <DockPanel Margin="0,10,0,0">
+              <TextBlock DockPanel.Dock="Top" Text="{loc:Str Diagnostics.PluginWarning}" Foreground="{DynamicResource StatusWarning}" Margin="0,0,0,8" />
+              <DataGrid ItemsSource="{Binding SecurityEntries}" AutoGenerateColumns="False" IsReadOnly="True"
+                        Background="{DynamicResource SurfacePane}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderHairline}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{loc:Str Col.Kind}" Binding="{Binding Kind}" Width="130" />
+                  <DataGridTextColumn Header="{loc:Str Col.Target}" Binding="{Binding Target}" Width="*" />
+                  <DataGridCheckBoxColumn Header="{loc:Str Col.Approved}" Binding="{Binding IsApproved}" Width="90" />
+                  <DataGridTemplateColumn Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <Button Content="{loc:Str Diagnostics.Revoke}" Padding="6,2"
+                                Command="{Binding DataContext.RevokePermissionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+          </TabItem>
+
+          <TabItem Header="{loc:Str Diagnostics.TabCompatibility}">
+            <DataGrid ItemsSource="{Binding CompatibilityEntries}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,0"
+                      Background="{DynamicResource SurfacePane}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderHairline}">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="{loc:Str Col.Category}" Binding="{Binding Category}" Width="120" />
+                <DataGridTextColumn Header="{loc:Str Col.Feature}" Binding="{Binding FeatureName}" Width="260" />
+                <DataGridTextColumn Header="{loc:Str Col.Level}" Binding="{Binding Level}" Width="130" />
+                <DataGridTextColumn Header="{loc:Str Col.Notes}" Binding="{Binding Notes}" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </TabItem>
+
+          <TabItem Header="{loc:Str Diagnostics.TabInspector}">
+            <StackPanel Margin="0,12,0,0" MaxWidth="620" HorizontalAlignment="Left">
+              <TextBox Text="{Binding ExpressionInput}" FontFamily="Cascadia Mono, Consolas" Margin="0,0,0,8" />
+              <Button Content="{loc:Str Diagnostics.Evaluate}" Command="{Binding EvaluateExpressionCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding ExpressionResult}" FontFamily="Cascadia Mono, Consolas" FontSize="16" Margin="0,12,0,0" />
+            </StackPanel>
+          </TabItem>
+
+          <TabItem Header="{loc:Str Diagnostics.TabProcess}">
+            <StackPanel Margin="0,12,0,0">
+              <TextBlock Text="{Binding ProcessMemoryText}" FontSize="16" Typography.NumeralAlignment="Tabular" Margin="0,0,0,6" />
+              <TextBlock Text="{Binding ProcessPrivateMemoryText}" FontSize="13" Foreground="{DynamicResource TextSecondary}" Typography.NumeralAlignment="Tabular" Margin="0,0,0,6" />
+              <TextBlock Text="{Binding EnvironmentInfo.ProcessArchitecture}" FontSize="13" Margin="0,0,0,4" />
+              <TextBlock Text="{Binding EnvironmentInfo.OsDescription}" FontSize="13" Margin="0,0,0,4" />
+              <TextBlock Text="{Binding EnvironmentInfo.DotNetVersion}" FontSize="13" />
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</Window>

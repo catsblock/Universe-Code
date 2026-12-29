@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>UniverseWidgets.Application</RootNamespace>
+    <AssemblyName>UniverseWidgets.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UniverseWidgets.Core\UniverseWidgets.Core.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Platform\UniverseWidgets.Platform.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>UniverseWidgets.Windows</RootNamespace>
+    <AssemblyName>UniverseWidgets.Windows</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UniverseWidgets.Core\UniverseWidgets.Core.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Platform\UniverseWidgets.Platform.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Application\UniverseWidgets.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" />
+    <PackageReference Include="System.Management" />
+  </ItemGroup>
+</Project>

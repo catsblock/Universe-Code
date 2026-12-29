@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\UniverseWidgets.Core\UniverseWidgets.Core.csproj" />
+    <ProjectReference Include="..\..\src\UniverseWidgets.Infrastructure\UniverseWidgets.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\UniverseWidgets.SkinManager\UniverseWidgets.SkinManager.csproj" />
+    <ProjectReference Include="..\..\installer\UniverseWidgets.Installer\UniverseWidgets.Installer.csproj" />
+    <ProjectReference Include="..\..\installer\UniverseWidgets.Uninstaller\UniverseWidgets.Uninstaller.csproj" />
+  </ItemGroup>
+</Project>

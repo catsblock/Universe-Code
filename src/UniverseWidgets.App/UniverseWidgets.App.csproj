@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>UniverseWidgets.App</RootNamespace>
+    <AssemblyName>UniverseWidgets</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UniverseWidgets.Core\UniverseWidgets.Core.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Platform\UniverseWidgets.Platform.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Application\UniverseWidgets.Application.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Infrastructure\UniverseWidgets.Infrastructure.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Windows\UniverseWidgets.Windows.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.WidgetEngine\UniverseWidgets.WidgetEngine.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Rainmeter\UniverseWidgets.Rainmeter.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.SkinManager\UniverseWidgets.SkinManager.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\locales\**\*.json" Link="locales\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\config\defaults\*.json" Link="config\defaults\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\config\schemas\*.json" Link="config\schemas\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

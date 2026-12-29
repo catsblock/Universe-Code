@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>UniverseWidgets.Rainmeter</RootNamespace>
+    <AssemblyName>UniverseWidgets.Rainmeter</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UniverseWidgets.Core\UniverseWidgets.Core.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Platform\UniverseWidgets.Platform.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Application\UniverseWidgets.Application.csproj" />
+    <ProjectReference Include="..\UniverseWidgets.Windows\UniverseWidgets.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MoonSharp" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="SurfaceCanvas" Color="#F4F6F8" />
+  <SolidColorBrush x:Key="SurfacePane" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SurfaceControl" Color="#EAECEF" />
+  <SolidColorBrush x:Key="SurfaceHover" Color="#DFE3E8" />
+  <SolidColorBrush x:Key="BorderHairline" Color="#D0D6DE" />
+  <SolidColorBrush x:Key="BorderInteractive" Color="#68707C" />
+  <SolidColorBrush x:Key="TextPrimary" Color="#13161B" />
+  <SolidColorBrush x:Key="TextSecondary" Color="#47505E" />
+  <SolidColorBrush x:Key="TextMuted" Color="#5A6372" />
+  <SolidColorBrush x:Key="AccentPrimary" Color="#1B5EC2" />
+  <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="StatusReady" Color="#18794E" />
+  <SolidColorBrush x:Key="StatusWarning" Color="#9F580A" />
+  <SolidColorBrush x:Key="StatusError" Color="#C42B2B" />
+</ResourceDictionary>
